@@ -20,7 +20,9 @@ from storyline.events import (  # noqa: E402
     analyze_temperature,
     detect_excessive_7day_rainfall,
     detect_heavy_rainfall,
+    detect_low_14day_rainfall,
     detect_low_rainfall,
+    detect_significant_rainfall,
 )
 from storyline.weather import SeasonalWeather  # noqa: E402
 
@@ -46,20 +48,52 @@ def _season(
     return SeasonalWeather(year=int(frame["date"].dt.year.iloc[0]), frame=frame)
 
 
-class HeavyRainfallTests(unittest.TestCase):
-    def test_nearby_heavy_days_are_consolidated(self) -> None:
+class RainfallIntensityTests(unittest.TestCase):
+    def _mixed_season(self) -> SeasonalWeather:
         dates = pd.date_range("2022-05-01", "2022-05-20")
         season = _season(dates)
         season.frame.loc[1, "precip_in"] = 1.2  # May 2
-        season.frame.loc[2, "precip_in"] = 1.5  # May 3, same event
+        season.frame.loc[2, "precip_in"] = 1.5  # May 3, same cluster
         season.frame.loc[10, "precip_in"] = 2.0  # May 11, separate
-        events = detect_heavy_rainfall(season, PrecipitationThresholds(merge_gap_days=2))
+        return season
+
+    def test_significant_events_consolidated_at_one_inch(self) -> None:
+        events = detect_significant_rainfall(
+            self._mixed_season(), PrecipitationThresholds(merge_gap_days=2)
+        )
         self.assertEqual(len(events), 2)
+        self.assertTrue(all(e.event_type == "significant_rainfall" for e in events))
         self.assertEqual(events[0].start_date, "2022-05-02")
         self.assertEqual(events[0].end_date, "2022-05-03")
         self.assertEqual(events[0].days, 2)
         self.assertAlmostEqual(events[0].measured_value, 1.5)
         self.assertAlmostEqual(events[1].measured_value, 2.0)
+
+    def test_heavy_events_require_two_inches(self) -> None:
+        events = detect_heavy_rainfall(
+            self._mixed_season(), PrecipitationThresholds(merge_gap_days=2)
+        )
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].event_type, "heavy_rainfall")
+        self.assertEqual(events[0].start_date, "2022-05-11")
+        self.assertAlmostEqual(events[0].measured_value, 2.0)
+
+    def test_reporting_rounding_can_make_two_inches_heavy(self) -> None:
+        dates = pd.date_range("2022-05-01", "2022-05-05")
+        season = _season(dates)
+        season.frame.loc[2, "precip_in"] = 1.9965  # displays as 2.00 in
+        events = detect_heavy_rainfall(season, PrecipitationThresholds())
+        self.assertEqual(len(events), 1)
+        self.assertAlmostEqual(events[0].measured_value, 1.9965)
+
+    def test_significant_and_heavy_are_distinct_event_types(self) -> None:
+        season = self._mixed_season()
+        significant = detect_significant_rainfall(season, PrecipitationThresholds())
+        heavy = detect_heavy_rainfall(season, PrecipitationThresholds())
+        self.assertTrue(
+            all(e.event_type == "significant_rainfall" for e in significant)
+        )
+        self.assertTrue(all(e.event_type == "heavy_rainfall" for e in heavy))
 
 
 class ExcessiveSevenDayTests(unittest.TestCase):
@@ -105,6 +139,34 @@ class LowRainfallTests(unittest.TestCase):
         season.frame.loc[5, "precip_in"] = 0.5
         precipitation = analyze_precipitation(season)
         self.assertGreaterEqual(precipitation.longest_low_rain_days, 14)
+
+
+class Low14DayRainfallTests(unittest.TestCase):
+    def test_dry_14_day_window_is_flagged(self) -> None:
+        dates = pd.date_range("2022-05-01", "2022-05-30")
+        season = _season(dates)  # no rain
+        events = detect_low_14day_rainfall(season, PrecipitationThresholds())
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].event_type, "low_14day_rainfall")
+        self.assertEqual(events[0].start_date, "2022-05-01")
+        self.assertEqual(events[0].end_date, "2022-05-30")
+        self.assertEqual(events[0].unit, "in/14d")
+        self.assertAlmostEqual(events[0].measured_value, 0.0)
+        self.assertAlmostEqual(events[0].threshold, 0.25)
+
+    def test_window_at_or_above_quarter_inch_is_not_flagged(self) -> None:
+        dates = pd.date_range("2022-05-01", "2022-05-14")
+        season = _season(dates)
+        season.frame.loc[0, "precip_in"] = 0.30
+        events = detect_low_14day_rainfall(season, PrecipitationThresholds())
+        self.assertEqual(events, [])
+
+    def test_low_rain_metrics_are_not_a_drought_claim(self) -> None:
+        dates = pd.date_range("2022-05-01", "2022-05-30")
+        payload = analyze_precipitation(_season(dates)).to_dict()
+        self.assertIn("not a drought classification", payload["rainfall_note"])
+        labels = " ".join(event["label"] for event in payload["events"]).lower()
+        self.assertNotIn("drought", labels)
 
 
 class TemperatureEventTests(unittest.TestCase):

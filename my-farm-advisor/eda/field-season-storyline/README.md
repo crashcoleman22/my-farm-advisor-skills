@@ -72,16 +72,23 @@ python -m unittest discover -s src/tests
 The validation CSV is written under
 `${DATA_PIPELINE_DATA_ROOT}/data-pipeline/shared/eda/field-season-storyline/`.
 The PNGs, `event_summary.json`, and `storyline_manifest.json` are written to
-`.../field-season-storyline/<field_slug>/`.
+`.../field-season-storyline/<field_slug>/`. All paths inside those JSON files are
+relative to the data-pipeline root, so they are portable between machines.
+
+The Assignment 3 submission artifacts for `osm-1499460313` (five PNGs plus the
+JSON summaries) are committed under
+[`examples/osm-1499460313/output/`](examples/osm-1499460313/output/).
 
 ## Analysis highlights
 
 - **Units:** precipitation in inches, temperature in °F, seasonal GDU in
   °F·day (base 50 °F, cap 86 °F). Verified `GDU_F = GDD_C × 1.8` and
   `in = mm ÷ 25.4` against the source weather CSV.
-- **Precipitation events:** heavy day (>= 1.00 in), excessive 7-day
-  (>= 3.00 in), extended low rainfall (>= 14 days < 0.10 in/day), consolidated
-  to avoid clutter.
+- **Precipitation events:** significant day (>= 1.00 in), heavy day
+  (>= 2.00 in), excessive 7-day (>= 3.00 in), consecutive low rainfall
+  (>= 14 days < 0.10 in/day), and rolling 14-day low rainfall (< 0.25 in),
+  consolidated to avoid clutter. Low-rain metrics are measured deficits, not
+  drought declarations.
 - **Temperature events:** days >= 90/95 °F, extended heat (>= 3 days
   >= 90 °F), frost (<= 32 °F), freeze (<= 28 °F), first fall frost/freeze.
 - **NDVI analytics:** 50 % default valid coverage, peak, rapid canopy
@@ -101,6 +108,10 @@ field-season-storyline/
 ├── PROVENANCE.md
 ├── references/
 │   └── sentinel2-boa-offset.md
+├── examples/
+│   └── osm-1499460313/          # committed Assignment 3 PNGs + JSON summaries
+│       ├── README.md
+│       └── output/
 └── src/
     ├── harvest_scene_metadata.py
     ├── validate_ndvi.py

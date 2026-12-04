@@ -168,9 +168,11 @@ and storylines:
 
 | Domain | Event | Default threshold |
 |---|---|---|
-| Precipitation | Heavy rainfall day | >= 1.00 in/day |
+| Precipitation | Significant rainfall day | >= 1.00 in/day |
+| Precipitation | Heavy rainfall day | >= 2.00 in/day |
 | Precipitation | Excessive 7-day rainfall | >= 3.00 in over 7 days |
-| Precipitation | Extended low rainfall | >= 14 consecutive days < 0.10 in/day |
+| Precipitation | Consecutive low rainfall | >= 14 consecutive days < 0.10 in/day |
+| Precipitation | Rolling 14-day low rainfall | < 0.25 in total over 14 days |
 | Temperature | Hot day | max >= 90 °F |
 | Temperature | Extreme hot day | max >= 95 °F |
 | Temperature | Extended heat event | >= 3 consecutive days >= 90 °F |
@@ -181,16 +183,24 @@ and storylines:
 | NDVI | Late-season decline | >= 0.25 drop after peak, month >= Aug |
 | NDVI | Observation gap | > 45 days between usable scenes |
 
-Overlapping/adjacent heavy-rain days and overlapping 7-day windows are
-consolidated into single events to avoid chart clutter. NDVI change rates are
-normalized by elapsed days between actual observation dates.
+Overlapping/adjacent significant/heavy-rain days and overlapping 7-day and
+14-day windows are consolidated into single events to avoid chart clutter.
+Intensity comparisons use the reported 0.01 in precision, so a value that
+displays as 2.00 in counts as heavy. NDVI change rates are normalized by
+elapsed days between actual observation dates.
+
+**Terminology:** *significant* (>= 1.00 in/day) and *heavy* (>= 2.00 in/day)
+describe daily rainfall intensity. *Consecutive low rainfall* and *rolling
+14-day low rainfall* describe measured precipitation deficits. None of these is
+a drought declaration; the dashboard and storylines say so explicitly.
 
 ## Automated storylines
 
 `storyline/storylines.py` generates 3–5 observations per year from measured
 metrics only:
 
-- seasonal rainfall, heavy events, and the longest low-rainfall run;
+- seasonal rainfall, significant/heavy events, the longest consecutive
+  low-rainfall run, and the lowest rolling 14-day total;
 - peak NDVI date/value and the rapid canopy-development step;
 - hot-day counts, extended heat events, first fall frost, and first freeze;
 - late-season and midseason NDVI declines;
@@ -214,8 +224,9 @@ One figure per field-year, four vertically stacked axes, shared x:
 4. **Seasonal GDU** — cumulative °F·day, base 50 °F, cap 86 °F, accumulated
    from 1 March, explicitly not planting-date based.
 
-Subtle vertical shading marks consolidated heavy-rain, excessive-7-day,
-low-rain, and heat events across all four panels. A seasonal summary header
+Subtle vertical shading marks consolidated significant (light) and heavy
+(darker) rain, excessive-7-day, consecutive low-rain, 14-day low-rain, and heat
+events across all four panels. A seasonal summary header
 reports total rainfall, seasonal GDU, peak NDVI and date, days >= 90 °F,
 longest low-rainfall period, and first fall freeze (if observed). Y scales are
 shared across all rendered years where practical. Titles state the field, year,
@@ -290,7 +301,9 @@ python -m unittest discover -s src/tests
 - Precipitation is shown in inches; temperature in °F; GDU in °F·day.
 - Seasonal GDU equals the metric GDD × 1.8 and is labeled seasonal.
 - Daily rainfall bars, cumulative rainfall, and monthly totals are visible.
-- Heavy, excessive-7-day, and low-rainfall events are detected and exported.
+- Significant (>= 1 in) and heavy (>= 2 in) rainfall days, excessive-7-day,
+  consecutive low-rainfall, and rolling 14-day low-rainfall events are detected
+  and exported, without drought language.
 - Max/min temperature, 90/95 °F days, extended heat, frost/freeze, and first
   fall frost/freeze dates are detected and exported.
 - NDVI uses actual dates, metadata correction, and >= 50 % default coverage.
@@ -311,3 +324,19 @@ python -m unittest discover -s src/tests
 | 2025 | Soybeans 99.4 % | 8 | 1 | 28.5 | 4,023 | 29 | 18 d | 2025-11-09 |
 
 The dropped 2025 scene is `2025-07-08` (valid fraction 0.006 < 0.50).
+
+### Rainfall definition review (osm-1499460313)
+
+| Year | Significant (>= 1 in) | Heavy (>= 2 in) | Consecutive low-rain | Lowest 14-day (in) |
+|---|---|---|---|---|
+| 2021 | 4 | 1 | 14 d | 0.19 |
+| 2022 | 4 | 0 | 21 d | 0.03 |
+| 2023 | 3 | 1 | 21 d | 0.01 |
+| 2024 | 3 | 1 | 26 d | 0.03 |
+| 2025 | 4 | 1 | 18 d | 0.05 |
+
+Counts are consolidated clusters, not raw rainy days. The 2023 heavy event is
+1.996 in (reported as 2.00 in) on 2023-08-05, and the 2021 significant count
+includes a 0.999 in (reported 1.00 in) day on 2021-03-18, because intensity is
+compared at the reported 0.01 in precision. Significant and heavy are separate
+event types, so a heavy cluster also appears in the significant list.

@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
+import textwrap
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -46,10 +48,20 @@ HEAT_95_COLOR = "#dc2626"
 FROST_COLOR = "#0ea5e9"
 FREEZE_COLOR = "#312e81"
 SHADE_COLORS = {
-    "heavy_rainfall": "#2563eb",
-    "excessive_7day_rainfall": "#1e40af",
+    "significant_rainfall": "#60a5fa",
+    "heavy_rainfall": "#1d4ed8",
+    "excessive_7day_rainfall": "#1e3a8a",
     "low_rainfall": "#d97706",
+    "low_14day_rainfall": "#b45309",
     "heat_wave": "#dc2626",
+}
+SHADE_ALPHA = {
+    "significant_rainfall": 0.055,
+    "heavy_rainfall": 0.12,
+    "excessive_7day_rainfall": 0.05,
+    "low_rainfall": 0.07,
+    "low_14day_rainfall": 0.07,
+    "heat_wave": 0.08,
 }
 
 
@@ -244,10 +256,30 @@ def _panel_precip(
                 fontsize=6,
                 color=CUMULATIVE_COLOR,
             )
+    if precip.low_14day_events:
+        driest = min(precip.low_14day_events, key=lambda event: event.measured_value)
+        ax.text(
+            0.99,
+            0.05,
+            (
+                f"lowest 14-day total {driest.measured_value:.2f} in "
+                f"(ends {_label_date(driest.end_date)})"
+            ),
+            transform=ax.transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=6.2,
+            color="#92400e",
+            bbox=dict(boxstyle="round,pad=0.2", facecolor="white", alpha=0.65, linewidth=0),
+        )
     ax.set_ylim(0, scales.precip_daily_max)
     ax.set_ylabel("Precip (in/day)")
     ax.grid(axis="y", color="#e5e7eb", lw=0.6)
-    ax.set_title("Precipitation: daily bars, monthly totals, cumulative", loc="left", fontsize=10)
+    ax.set_title(
+        "Precipitation: daily bars, monthly totals, cumulative, 14-day low",
+        loc="left",
+        fontsize=10,
+    )
 
 
 def _panel_temperature(
@@ -341,17 +373,22 @@ def _select_shading_events(
 
     candidates: list[SeasonalEvent] = []
     candidates.extend(
-        sorted(precip.heavy_events, key=lambda event: event.measured_value, reverse=True)[:3]
-    )
-    candidates.extend(
-        sorted(
-            precip.excessive_7day_events,
-            key=lambda event: event.measured_value,
-            reverse=True,
-        )[:2]
+        sorted(precip.low_14day_events, key=lambda event: event.measured_value)[:2]
     )
     candidates.extend(
         sorted(precip.low_rain_events, key=lambda event: event.days, reverse=True)[:2]
+    )
+    # Significant clusters are drawn before heavy clusters so the darker heavy
+    # shade overlays the lighter significant shade.
+    candidates.extend(
+        sorted(
+            precip.significant_events,
+            key=lambda event: event.measured_value,
+            reverse=True,
+        )[:4]
+    )
+    candidates.extend(
+        sorted(precip.heavy_events, key=lambda event: event.measured_value, reverse=True)[:3]
     )
     candidates.extend(
         sorted(temp.heat_waves, key=lambda event: event.days, reverse=True)[:3]
@@ -362,12 +399,27 @@ def _select_shading_events(
 def _shade_events(axes, events: list[SeasonalEvent]) -> None:
     for event in events:
         color = SHADE_COLORS.get(event.event_type, "#9ca3af")
+        alpha = SHADE_ALPHA.get(event.event_type, 0.07)
         start = _parse(event.start_date)
         end = _parse(event.end_date)
         if start == end:
             end = start + np.timedelta64(1, "D")
         for ax in axes:
-            ax.axvspan(start, end, color=color, alpha=0.08, linewidth=0, zorder=0)
+            ax.axvspan(start, end, color=color, alpha=alpha, linewidth=0, zorder=0)
+
+
+def _wrap_storylines(storylines: list[str], width: int = 170) -> str:
+    """Wrap captions to the figure width so tight bbox stays compact."""
+
+    return "\n".join(
+        textwrap.fill(
+            line,
+            width=width,
+            initial_indent="\u2022 ",
+            subsequent_indent="  ",
+        )
+        for line in storylines
+    )
 
 
 def _summary_text(summary: dict) -> str:
@@ -425,6 +477,13 @@ def render_storyline(
         "peak_ndvi_date": ndvi.peak_date or "n/a",
         "days_ge_90f": temp.days_ge_90f,
         "longest_low_rain_days": precip.longest_low_rain_days,
+        "lowest_14day_total_in": (
+            round(precip.lowest_14day_total_in, 2)
+            if precip.lowest_14day_total_in is not None
+            else None
+        ),
+        "significant_rain_event_count": len(precip.significant_events),
+        "heavy_rain_event_count": len(precip.heavy_events),
         "first_fall_freeze": (
             temp.first_fall_freeze.start_date if temp.first_fall_freeze else None
         ),
@@ -481,7 +540,7 @@ def render_storyline(
         bbox=dict(boxstyle="round,pad=0.4", facecolor="#f9fafb", edgecolor="#d1d5db"),
     )
 
-    storyline_text = "\n".join(f"\u2022 {line}" for line in storylines)
+    storyline_text = _wrap_storylines(storylines)
     if storyline_text:
         fig.text(
             0.09,
@@ -489,9 +548,9 @@ def render_storyline(
             storyline_text,
             ha="left",
             va="top",
-            fontsize=7.3,
+            fontsize=7.0,
             color="#1f2937",
-            linespacing=1.3,
+            linespacing=1.22,
         )
 
     output_path = Path(output_path)

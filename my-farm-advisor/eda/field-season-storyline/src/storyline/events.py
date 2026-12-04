@@ -46,11 +46,26 @@ class SeasonalEvent:
 
 @dataclass(frozen=True)
 class PrecipitationThresholds:
-    heavy_day_in: float = 1.0
+    """Rainfall thresholds in inches.
+
+    ``significant_day_in`` and ``heavy_day_in`` separate a notable daily total
+    (>= 1 in) from a high-intensity daily total (>= 2 in). The low-rainfall
+    metrics describe measured precipitation only; neither is a drought
+    classification.
+    """
+
+    significant_day_in: float = 1.0
+    heavy_day_in: float = 2.0
     excessive_7day_in: float = 3.0
     low_rain_day_in: float = 0.10
     min_low_rain_days: int = 14
+    low_14day_total_in: float = 0.25
     merge_gap_days: int = 2
+
+
+# Reported precipitation is rounded to 0.01 in, so a value that rounds to the
+# threshold (for example 1.996 in shown as 2.00 in) should meet it.
+_INTENSITY_TOLERANCE_IN = 0.005
 
 
 @dataclass(frozen=True)
@@ -66,21 +81,31 @@ class TemperatureThresholds:
 class PrecipitationAnalysis:
     total_in: float
     monthly_totals_in: dict
+    significant_events: list[SeasonalEvent]
     heavy_events: list[SeasonalEvent]
     excessive_7day_events: list[SeasonalEvent]
     low_rain_events: list[SeasonalEvent]
+    low_14day_events: list[SeasonalEvent]
 
     @property
     def events(self) -> list[SeasonalEvent]:
         return (
-            list(self.heavy_events)
+            list(self.significant_events)
+            + list(self.heavy_events)
             + list(self.excessive_7day_events)
             + list(self.low_rain_events)
+            + list(self.low_14day_events)
         )
 
     @property
     def longest_low_rain_days(self) -> int:
         return max((event.days for event in self.low_rain_events), default=0)
+
+    @property
+    def lowest_14day_total_in(self) -> Optional[float]:
+        return min(
+            (event.measured_value for event in self.low_14day_events), default=None
+        )
 
     def to_dict(self) -> dict:
         return {
@@ -89,7 +114,19 @@ class PrecipitationAnalysis:
                 key: round(float(value), 3)
                 for key, value in self.monthly_totals_in.items()
             },
+            "significant_event_count": len(self.significant_events),
+            "heavy_event_count": len(self.heavy_events),
+            "low_14day_event_count": len(self.low_14day_events),
             "longest_low_rain_days": self.longest_low_rain_days,
+            "lowest_14day_total_in": (
+                round(self.lowest_14day_total_in, 3)
+                if self.lowest_14day_total_in is not None
+                else None
+            ),
+            "rainfall_note": (
+                "Measured rainfall conditions only; low-rainfall metrics are "
+                "not a drought classification."
+            ),
             "events": [event.to_dict() for event in self.events],
         }
 
@@ -177,13 +214,21 @@ def _span_days(frame: pd.DataFrame, start: int, end: int) -> int:
     return (_date(frame, end) - _date(frame, start)).days + 1
 
 
-def detect_heavy_rainfall(
-    season: SeasonalWeather, thresholds: PrecipitationThresholds
+def _detect_rainfall_intensity(
+    season: SeasonalWeather,
+    thresholds: PrecipitationThresholds,
+    *,
+    day_threshold: float,
+    event_type: str,
+    label_prefix: str,
 ) -> list[SeasonalEvent]:
+    """Consolidated daily rainfall events at or above one intensity threshold."""
+
     frame = season.frame
     if frame.empty:
         return []
-    mask = (frame["precip_in"] >= thresholds.heavy_day_in).to_numpy()
+    values = frame["precip_in"].to_numpy(dtype="float64")
+    mask = values >= (day_threshold - _INTENSITY_TOLERANCE_IN)
     runs = _merge_runs(
         frame, _contiguous_runs(frame["date"], mask), thresholds.merge_gap_days
     )
@@ -196,15 +241,15 @@ def detect_heavy_rainfall(
         total = float(span["precip_in"].sum())
         events.append(
             SeasonalEvent(
-                event_type="heavy_rainfall",
+                event_type=event_type,
                 start_date=_date(frame, start).date().isoformat(),
                 end_date=_date(frame, end).date().isoformat(),
                 days=_span_days(frame, start, end),
                 measured_value=peak,
-                threshold=thresholds.heavy_day_in,
+                threshold=day_threshold,
                 unit="in",
                 label=(
-                    f"Heavy rainfall {_date(frame, start).date()} to "
+                    f"{label_prefix} {_date(frame, start).date()} to "
                     f"{_date(frame, end).date()}"
                 ),
                 detail=(
@@ -214,6 +259,34 @@ def detect_heavy_rainfall(
             )
         )
     return events
+
+
+def detect_significant_rainfall(
+    season: SeasonalWeather, thresholds: PrecipitationThresholds
+) -> list[SeasonalEvent]:
+    """Consolidated events with at least one day at or above 1 in."""
+
+    return _detect_rainfall_intensity(
+        season,
+        thresholds,
+        day_threshold=thresholds.significant_day_in,
+        event_type="significant_rainfall",
+        label_prefix="Significant rainfall",
+    )
+
+
+def detect_heavy_rainfall(
+    season: SeasonalWeather, thresholds: PrecipitationThresholds
+) -> list[SeasonalEvent]:
+    """Consolidated events with at least one day at or above 2 in."""
+
+    return _detect_rainfall_intensity(
+        season,
+        thresholds,
+        day_threshold=thresholds.heavy_day_in,
+        event_type="heavy_rainfall",
+        label_prefix="Heavy rainfall",
+    )
 
 
 def detect_excessive_7day_rainfall(
@@ -288,6 +361,52 @@ def detect_low_rainfall(
     return events
 
 
+def detect_low_14day_rainfall(
+    season: SeasonalWeather, thresholds: PrecipitationThresholds
+) -> list[SeasonalEvent]:
+    """Flag periods whose rolling 14-day rainfall total is below 0.25 in.
+
+    This is a measured precipitation deficit, not a drought classification.
+    """
+
+    frame = season.frame
+    if len(frame) < 14:
+        return []
+    rolling = frame["precip_in"].rolling(14, min_periods=14).sum()
+    mask = (rolling < thresholds.low_14day_total_in).to_numpy()
+    runs = _merge_runs(
+        frame, _contiguous_runs(frame["date"], mask), thresholds.merge_gap_days
+    )
+    events: list[SeasonalEvent] = []
+    for start, end in runs:
+        window_values = rolling.iloc[start : end + 1].dropna()
+        if window_values.empty:
+            continue
+        lowest = float(window_values.min())
+        lowest_end = start + int(window_values.to_numpy().argmin())
+        span_start = max(0, start - 13)
+        events.append(
+            SeasonalEvent(
+                event_type="low_14day_rainfall",
+                start_date=_date(frame, span_start).date().isoformat(),
+                end_date=_date(frame, end).date().isoformat(),
+                days=_span_days(frame, span_start, end),
+                measured_value=lowest,
+                threshold=thresholds.low_14day_total_in,
+                unit="in/14d",
+                label=(
+                    "Rolling 14-day rainfall below "
+                    f"{thresholds.low_14day_total_in:.2f} in"
+                ),
+                detail=(
+                    f"lowest 14-day total {lowest:.2f} in ending "
+                    f"{_date(frame, lowest_end).date()}"
+                ),
+            )
+        )
+    return events
+
+
 def analyze_precipitation(
     season: SeasonalWeather, thresholds: Optional[PrecipitationThresholds] = None
 ) -> PrecipitationAnalysis:
@@ -295,9 +414,11 @@ def analyze_precipitation(
     return PrecipitationAnalysis(
         total_in=season.precip_total_in,
         monthly_totals_in=season.monthly_precip_in(),
+        significant_events=detect_significant_rainfall(season, thresholds),
         heavy_events=detect_heavy_rainfall(season, thresholds),
         excessive_7day_events=detect_excessive_7day_rainfall(season, thresholds),
         low_rain_events=detect_low_rainfall(season, thresholds),
+        low_14day_events=detect_low_14day_rainfall(season, thresholds),
     )
 
 

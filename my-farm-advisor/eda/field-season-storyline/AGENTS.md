@@ -46,6 +46,10 @@ workflows, the shared data-pipeline, or root policy from this subskill.
 - Use the modified corn 50 °F base, 86 °F cap, and 50 °F floor. The result must
   equal the metric base 10 °C / cap 30 °C / floor 10 °C GDD × 1.8.
 - Label GDU accumulation as seasonal (from 1 March), not planting-date based.
+- Separate significant rainfall (>= 1 in/day) from heavy rainfall (>= 2 in/day).
+- Keep consecutive low-rainfall days (< 0.10 in/day for >= 14 days) and rolling
+  14-day low rainfall (< 0.25 in/14 days) as separate metrics. Do not call
+  either a confirmed drought; describe them as measured precipitation deficits.
 - Consolidate overlapping rainfall/heat events before shading or export.
 - Export dates, event types, measured values, thresholds, and units in
   `event_summary.json`.

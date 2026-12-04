@@ -15,7 +15,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from storyline.crop_table import CropShare, dominant_crop  # noqa: E402
-from storyline.dashboard import render_storyline  # noqa: E402
+from storyline.dashboard import _wrap_storylines, render_storyline  # noqa: E402
 from storyline.events import analyze_precipitation, analyze_temperature  # noqa: E402
 from storyline.ndvi_analysis import analyze_ndvi  # noqa: E402
 from storyline.ndvi_series import SceneNDVI  # noqa: E402
@@ -193,6 +193,14 @@ class DashboardSmokeTests(unittest.TestCase):
             round(season.precip_total_in, 2),
         )
         self.assertEqual(manifest["seasonal_summary"]["peak_ndvi"], 0.91)
+
+
+class StorylineCaptionTests(unittest.TestCase):
+    def test_captions_wrap_within_requested_width(self) -> None:
+        long_line = "Season rainfall and growing degree context " * 12
+        text = _wrap_storylines([long_line], width=100)
+        self.assertGreater(len(text.splitlines()), 1)
+        self.assertTrue(all(len(line) <= 100 for line in text.splitlines()))
 
 
 def load_daily_weather_from_frame(frame: pd.DataFrame) -> pd.DataFrame:

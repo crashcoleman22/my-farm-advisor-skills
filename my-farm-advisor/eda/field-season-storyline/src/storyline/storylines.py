@@ -42,20 +42,48 @@ def _overlaps(
 
 def _rainfall_observation(precip: PrecipitationAnalysis) -> str:
     text = f"Season rainfall (1 Mar-30 Nov) totaled {precip.total_in:.1f} in"
-    if precip.heavy_events:
-        largest = max(precip.heavy_events, key=lambda event: event.measured_value)
-        text += (
-            f", including {len(precip.heavy_events)} heavy-rainfall event(s); "
-            f"the largest daily total was {largest.measured_value:.2f} in on "
-            f"{largest.start_date if largest.start_date == largest.end_date else largest.end_date}"
+    if precip.significant_events:
+        largest = max(
+            precip.significant_events, key=lambda event: event.measured_value
         )
+        text += (
+            f", with {len(precip.significant_events)} significant (>=\u00a01.0\u00a0in) "
+            "rainfall cluster(s)"
+        )
+        if precip.heavy_events:
+            text += (
+                f", {len(precip.heavy_events)} of which reached heavy "
+                "(>=\u00a02.0\u00a0in) intensity"
+            )
+        if largest.start_date == largest.end_date:
+            text += (
+                f". The largest single day was {largest.measured_value:.2f}\u00a0in "
+                f"on {largest.start_date}"
+            )
+        else:
+            text += (
+                f". The largest single day was {largest.measured_value:.2f}\u00a0in "
+                f"within the {largest.start_date} to {largest.end_date} event"
+            )
+    text += "."
     if precip.low_rain_events:
         longest = max(precip.low_rain_events, key=lambda event: event.days)
         text += (
-            f". The longest low-rainfall run lasted {longest.days} days "
-            f"({longest.start_date} to {longest.end_date})"
+            " The longest consecutive low-rainfall run (<0.10\u00a0in/day) lasted "
+            f"{longest.days} days ({longest.start_date} to {longest.end_date})."
         )
-    return text + "."
+    if precip.low_14day_events:
+        driest = min(
+            precip.low_14day_events, key=lambda event: event.measured_value
+        )
+        text += (
+            " The lowest rolling 14-day rainfall total was "
+            f"{driest.measured_value:.2f}\u00a0in (window ending {driest.end_date})."
+        )
+    return text + (
+        " These are measured rainfall conditions, not a confirmed agricultural "
+        "drought classification."
+    )
 
 
 def _peak_observation(ndvi: NDVIAnalysis) -> Optional[str]:
@@ -119,16 +147,16 @@ def _late_decline_observation(
 def _rain_greenup_association(
     precip: PrecipitationAnalysis, ndvi: NDVIAnalysis
 ) -> Optional[str]:
-    if ndvi.rapid_canopy is None or not precip.heavy_events:
+    if ndvi.rapid_canopy is None or not precip.significant_events:
         return None
-    for event in precip.heavy_events:
+    for event in precip.significant_events:
         if _overlaps(event, ndvi.rapid_canopy, pad_days=ASSOCIATION_WINDOW_DAYS):
             return (
                 f"The rapid NDVI increase from {ndvi.rapid_canopy.start_date} to "
                 f"{ndvi.rapid_canopy.end_date} coincided within "
-                f"{ASSOCIATION_WINDOW_DAYS} days of heavy rainfall on "
-                f"{event.start_date}. This is a timing association, not evidence "
-                "of causation."
+                f"{ASSOCIATION_WINDOW_DAYS} days of significant (>= 1.0 in) "
+                f"rainfall starting {event.start_date}. This is a timing "
+                "association, not evidence of causation."
             )
     return None
 

@@ -555,3 +555,122 @@ my-farm-advisor-skills/
 
 Keep edits focused, keep operational data in the runtime root, and route
 through the nearest `INDEX.md` before opening detailed workflow docs.
+
+## Assignment 3 — Field-season storylines
+
+**Objective.** Build a reusable skill that renders static four-panel field-season
+dashboards — Sentinel-2 NDVI, precipitation, temperature/extremes, and seasonal
+GDU — for one field across 2021–2025, with cautious generated storylines and a
+machine-readable event summary.
+
+**Selected field.** `osm-1499460313` — `illinois-grower` / `illinois-demo-farm`,
+Iroquois County, Illinois (40.5638, −87.8020), **340.6 acres**. Annual CDL crops:
+2021 soybeans (96.8 %), 2022 corn (97.5 %, prototype), 2023 soybeans (98.2 %),
+2024 corn (99.3 %), 2025 soybeans (99.4 %).
+
+**Reusable skill.** [`field-season-storyline`](my-farm-advisor/eda/field-season-storyline/README.md)
+under `my-farm-advisor/eda/field-season-storyline/` (entrypoint
+`SKILL.md`, workflow detail in `GUIDE.md`). Committed submission artifacts live in
+[`examples/osm-1499460313/output/`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/README.md).
+
+**Approved data-pipeline inputs** (read-only, through `DATA_PIPELINE_DATA_ROOT`):
+NASA POWER daily weather (`weather/daily_weather.csv`), the field boundary
+GeoJSON, annual CDL tables (`derived/tables/*_<year>_cdl.csv`), and Sentinel-2
+L2A clipped scenes plus the per-scene
+`satellite/sentinel/scene_metadata.json` sidecar. No imagery is downloaded by the
+skill and no raw bundles are committed.
+
+**Weather methods.** Precipitation is `PRECTOTCORR (mm) / 25.4` (inches);
+temperature is `°C × 9/5 + 32` (°F); the season is 1 Mar–30 Nov. Seasonal GDU uses
+the modified corn base 50 °F, cap 86 °F, floor 50 °F, so `GDU_F = GDD_metric × 1.8`;
+it is labeled seasonal (from 1 Mar), not planting-date based.
+
+**NDVI methods.** Sentinel-2 L2A red/NIR are cloud-masked with the SCL layer and
+summarized inside the field boundary at actual scene dates. Scenes below the
+default 0.50 valid-fraction threshold are rejected and reported. Change rates use
+elapsed days between real observation dates; peak, rapid-canopy, midseason, and
+late-season declines, gaps, and rejected scenes are exported.
+
+**Sentinel reflectance offset correction.** The BOA offset is resolved per scene
+from `scene_metadata.json`; it is never inferred from the calendar year and never
+applied twice. Baseline `< 04.00` → offset `0`; baseline `>= 04.00` → `−1000` DN;
+`harmonized: true` → `0`; an explicit metadata offset always wins.
+
+**Event detection.**
+
+| Event | Definition |
+| --- | --- |
+| Significant rainfall | at least one day `>= 1.00 in` (consolidated, ≤2-day gap) |
+| Heavy rainfall | at least one day `>= 2.00 in` |
+| Excessive 7-day rainfall | `>= 3.00 in` over 7 days |
+| Consecutive low rainfall | `>= 14` consecutive days `< 0.10 in/day` |
+| Rolling 14-day low rainfall | `< 0.25 in` over any 14-day window |
+| Hot / extreme day | max `>= 90 °F` / `>= 95 °F` |
+| Heat event | `>= 3` consecutive days `>= 90 °F` |
+| Frost / freeze | min `<= 32 °F` / `<= 28 °F` |
+| Rapid canopy development | `>= +0.15` NDVI and `>= +0.010/day` |
+| Midseason decline | `<= −0.15` NDVI in Jun–Aug over `<= 45` days |
+| Late-season decline | `>= 0.25` drop after peak, month `>=` Aug |
+| Observation gap | `> 45` days between usable scenes |
+
+Rainfall intensity is compared at the reported **0.01 in precision with a
+±0.005 in tolerance**, so 1.996 in (shown as 2.00) counts as heavy and 0.9988 in
+(shown as 1.00) counts as significant. Consecutive low-rainfall and rolling
+14-day low-rainfall are separate measured-deficit metrics, **not** a confirmed
+agricultural drought classification.
+
+**Submission dashboards** (2021–2025, `osm-1499460313`):
+
+| Year | Crop | Rain (in) | GDU (°F·day) | Peak NDVI | Dashboard |
+| --- | --- | ---: | ---: | --- | --- |
+| 2021 | Soybeans 96.8 % | 36.5 | 3,895 | 0.88 (Aug 28) | [`osm-1499460313_2021.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2021.png) |
+| 2022 | Corn 97.5 % | 26.9 | 3,819 | 0.89 (Aug 18) | [`osm-1499460313_2022.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2022.png) |
+| 2023 | Soybeans 98.2 % | 26.1 | 3,764 | 0.90 (Sep 02) | [`osm-1499460313_2023.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2023.png) |
+| 2024 | Corn 99.3 % | 31.4 | 4,079 | 0.85 (Aug 27) | [`osm-1499460313_2024.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2024.png) |
+| 2025 | Soybeans 99.4 % | 28.5 | 4,023 | 0.93 (Aug 09) | [`osm-1499460313_2025.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2025.png) |
+
+The companion `event_summary.json` and `storyline_manifest.json` (same directory)
+carry the metrics, storylines, event thresholds, and per-scene Sentinel
+`processing_baseline` / `boa_add_offset` / `valid_fraction` records. They use
+paths relative to the data-pipeline root, so they are portable.
+
+**Rerun.**
+
+```bash
+export DATA_PIPELINE_DATA_ROOT=/path/to/runtime
+cd my-farm-advisor/eda/field-season-storyline
+
+python src/harvest_scene_metadata.py \
+  --grower-slug illinois-grower --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313
+
+python src/validate_ndvi.py \
+  --grower-slug illinois-grower --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313
+
+python src/render_storyline.py \
+  --grower-slug illinois-grower --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313 --years 2021 2022 2023 2024 2025
+
+python -m unittest discover -s src/tests
+```
+
+`harvest_scene_metadata.py` regenerates the Sentinel sidecar from STAC item
+metadata only (no imagery download); the committed `event_summary.json` records
+the baseline, offset, and valid fraction for every accepted scene, so the NDVI
+correction is independently reproducible.
+
+**Runtime requirements.** An absolute `DATA_PIPELINE_DATA_ROOT` whose
+`data-pipeline` tree contains the field weather CSV, boundary GeoJSON, annual CDL
+CSV, Sentinel L2A `_red.tif` / `_nir.tif` / `_scl.tif`, and the
+`scene_metadata.json` sidecar. Run with the data-pipeline Python environment
+(`numpy`, `pandas`, `matplotlib`, `geopandas`, `rasterio`). Generated outputs go
+under `shared/eda/field-season-storyline/`.
+
+**Known limitations.** GDU is seasonal from 1 Mar, not planting-date based, so
+cross-crop comparisons are descriptive. NDVI has only 7–9 usable scenes per year;
+rain/NDVI associations are timing-only, not causal. Rainfall is gridded weather
+for one field, not an on-farm gauge, and the low-rainfall metrics are measured
+deficits rather than a drought declaration. Reruns without the metadata sidecar
+stop rather than guess an offset. Cloudy/low-coverage scenes are dropped (for
+example `2025-07-08`, valid fraction 0.006).

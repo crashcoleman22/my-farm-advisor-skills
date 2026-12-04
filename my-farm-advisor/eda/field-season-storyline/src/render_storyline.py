@@ -102,10 +102,27 @@ def parse_args() -> argparse.Namespace:
         default=0.50,
         help="Drop scenes below this inside-field valid fraction (default: 0.50).",
     )
-    parser.add_argument("--heavy-rain-in", type=float, default=1.0)
+    parser.add_argument(
+        "--significant-rain-in",
+        type=float,
+        default=1.0,
+        help="Daily total for a significant rainfall event (default: 1.0 in).",
+    )
+    parser.add_argument(
+        "--heavy-rain-in",
+        type=float,
+        default=2.0,
+        help="Daily total for a heavy rainfall event (default: 2.0 in).",
+    )
     parser.add_argument("--excessive-7day-in", type=float, default=3.0)
     parser.add_argument("--low-rain-day-in", type=float, default=0.10)
     parser.add_argument("--min-low-rain-days", type=int, default=14)
+    parser.add_argument(
+        "--low-14day-in",
+        type=float,
+        default=0.25,
+        help="Flag rolling 14-day rainfall totals below this (default: 0.25 in).",
+    )
     parser.add_argument("--observation-gap-days", type=int, default=45)
     parser.add_argument("--dpi", type=int, default=160)
     return parser.parse_args()
@@ -115,6 +132,21 @@ def main() -> int:
     args = parse_args()
     runtime = _runtime_paths()
     paths = runtime["paths"]
+    data_pipeline_root = runtime["runtime_root"] / "data-pipeline"
+
+    def portable_path(path: Path) -> str:
+        """Express a runtime path relative to the data-pipeline root.
+
+        Keeps ``event_summary.json`` free of machine-specific absolute paths so
+        the committed summary and manifest are portable.
+        """
+
+        try:
+            return path.resolve().relative_to(
+                data_pipeline_root.resolve()
+            ).as_posix()
+        except ValueError:
+            return path.name
 
     field_dir = paths.field_dir(args.grower_slug, args.farm_slug, args.field_slug)
     boundary_path = paths.field_boundary_path(
@@ -138,17 +170,19 @@ def main() -> int:
     scenes, dropped = compute_field_ndvi_series(
         field_dir,
         boundary_path,
-        runtime["runtime_root"] / "data-pipeline",
+        data_pipeline_root,
         store,
         years=years,
         min_valid_fraction=args.min_valid_fraction,
     )
 
     precip_thresholds = PrecipitationThresholds(
+        significant_day_in=args.significant_rain_in,
         heavy_day_in=args.heavy_rain_in,
         excessive_7day_in=args.excessive_7day_in,
         low_rain_day_in=args.low_rain_day_in,
         min_low_rain_days=args.min_low_rain_days,
+        low_14day_total_in=args.low_14day_in,
     )
     temp_thresholds = TemperatureThresholds()
     ndvi_thresholds = NDVIThresholds(observation_gap_days=args.observation_gap_days)
@@ -192,7 +226,9 @@ def main() -> int:
             farm_label=f"{args.grower_slug} / {args.farm_slug}",
             dpi=args.dpi,
         )
-        results.append(result.to_manifest())
+        results.append(
+            {**result.to_manifest(), "output_png": output_path.name}
+        )
         print(
             f"{year}: {crop.label} | {len(result.scenes)} scenes | "
             f"{len(result.dropped)} dropped | rain {precip.total_in:.1f} in | "
@@ -215,10 +251,12 @@ def main() -> int:
         },
         "thresholds": {
             "min_valid_fraction": args.min_valid_fraction,
+            "significant_rain_in": args.significant_rain_in,
             "heavy_rain_in": args.heavy_rain_in,
             "excessive_7day_in": args.excessive_7day_in,
             "low_rain_day_in": args.low_rain_day_in,
             "min_low_rain_days": args.min_low_rain_days,
+            "low_14day_in": args.low_14day_in,
             "heat_day_f": temp_thresholds.heat_day_f,
             "extreme_heat_day_f": temp_thresholds.extreme_heat_day_f,
             "heat_wave_min_days": temp_thresholds.heat_wave_min_days,
@@ -226,7 +264,7 @@ def main() -> int:
             "freeze_f": temp_thresholds.freeze_f,
             "observation_gap_days": args.observation_gap_days,
         },
-        "scene_metadata_source": str(sidecar),
+        "scene_metadata_source": portable_path(sidecar),
         "retrieved_at": store.retrieved_at,
         "years_detail": results,
     }

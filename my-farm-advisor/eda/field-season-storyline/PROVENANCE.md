@@ -118,9 +118,11 @@ Detected events and their defaults are exported with every run:
 
 | Domain | Event | Threshold |
 |---|---|---|
-| Precipitation | Heavy rainfall | >= 1.00 in/day |
+| Precipitation | Significant rainfall | >= 1.00 in/day |
+| Precipitation | Heavy rainfall | >= 2.00 in/day |
 | Precipitation | Excessive 7-day rainfall | >= 3.00 in/7 days |
-| Precipitation | Extended low rainfall | >= 14 days < 0.10 in/day |
+| Precipitation | Consecutive low rainfall | >= 14 days < 0.10 in/day |
+| Precipitation | Rolling 14-day low rainfall | < 0.25 in/14 days |
 | Temperature | Hot / extreme day | >= 90 °F / >= 95 °F |
 | Temperature | Extended heat | >= 3 days >= 90 °F |
 | Temperature | Frost / freeze | <= 32 °F / <= 28 °F |
@@ -128,6 +130,10 @@ Detected events and their defaults are exported with every run:
 | NDVI | Midseason decline | <= -0.15 in Jun–Aug |
 | NDVI | Late-season decline | >= 0.25 drop after peak |
 | NDVI | Observation gap | > 45 days |
+
+Low-rainfall metrics (consecutive days and rolling 14-day totals) describe
+measured precipitation deficits only. They are not a drought classification and
+are labeled as such in the exported summary and storylines.
 
 ## CDL record
 

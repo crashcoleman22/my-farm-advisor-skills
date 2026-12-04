@@ -1,0 +1,2276 @@
+{
+  "field_slug": "osm-1499460313",
+  "grower_slug": "illinois-grower",
+  "farm_slug": "illinois-demo-farm",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "season_window": "03-01 to 11-30",
+  "units": {
+    "precipitation": "in",
+    "temperature": "degF",
+    "gdu": "degF-day",
+    "ndvi": "unitless"
+  },
+  "thresholds": {
+    "min_valid_fraction": 0.5,
+    "significant_rain_in": 1.0,
+    "heavy_rain_in": 2.0,
+    "excessive_7day_in": 3.0,
+    "low_rain_day_in": 0.1,
+    "min_low_rain_days": 14,
+    "low_14day_in": 0.25,
+    "heat_day_f": 90.0,
+    "extreme_heat_day_f": 95.0,
+    "heat_wave_min_days": 3,
+    "frost_f": 32.0,
+    "freeze_f": 28.0,
+    "observation_gap_days": 45
+  },
+  "scene_metadata_source": "growers/illinois-grower/farms/illinois-demo-farm/fields/osm-1499460313/satellite/sentinel/scene_metadata.json",
+  "retrieved_at": "2026-12-04T01:12:45.604741+00:00",
+  "years_detail": [
+    {
+      "field_slug": "osm-1499460313",
+      "year": 2021,
+      "crop": {
+        "name": "Soybeans",
+        "pct": 96.79,
+        "label": "Soybeans 96.8%"
+      },
+      "output_png": "osm-1499460313_2021.png",
+      "seasonal_summary": {
+        "total_rainfall_in": 36.51,
+        "total_gdu_f": 3894.9,
+        "peak_ndvi": 0.884,
+        "peak_ndvi_date": "2021-08-28",
+        "days_ge_90f": 6,
+        "longest_low_rain_days": 14,
+        "lowest_14day_total_in": 0.19,
+        "significant_rain_event_count": 4,
+        "heavy_rain_event_count": 1,
+        "first_fall_freeze": "2021-11-02"
+      },
+      "storylines": [
+        "Season rainfall (1 Mar-30 Nov) totaled 36.5 in, with 4 significant (>=\u00a01.0\u00a0in) rainfall cluster(s), 1 of which reached heavy (>=\u00a02.0\u00a0in) intensity. The largest single day was 2.47\u00a0in on 2021-10-24. The longest consecutive low-rainfall run (<0.10\u00a0in/day) lasted 14 days (2021-07-26 to 2021-08-08). The lowest rolling 14-day rainfall total was 0.19\u00a0in (window ending 2021-03-14). These are measured rainfall conditions, not a confirmed agricultural drought classification.",
+        "Sentinel NDVI peaked at 0.88 on 2021-08-28, rising +0.38 over 30 days from 2021-06-04.",
+        "The season had 6 day(s) at or above 90 F and 0 at or above 95 F; the longest heat event spanned 3 days (2021-08-23 to 2021-08-25). First fall frost (minimum at or below 32 F) was 2021-11-01, and the first freeze (at or below 28 F) was 2021-11-02.",
+        "NDVI declined 0.31 after peak, from 0.88 on 2021-08-28 to 0.57 on 2021-09-12. This is a measured decline; sparse observations alone cannot attribute a cause.",
+        "The rapid NDVI increase from 2021-06-04 to 2021-07-04 coincided within 10 days of significant (>= 1.0 in) rainfall starting 2021-06-25. This is a timing association, not evidence of causation."
+      ],
+      "scene_count": 7,
+      "dropped_scene_count": 0,
+      "scenes": [
+        {
+          "scene_id": "S2A_MSIL2A_20210301T164211_R126_T16TDK_20210302T032733",
+          "scene_date": "2021-03-01",
+          "mean_ndvi": 0.2034,
+          "median_ndvi": 0.209,
+          "valid_fraction": 0.9891,
+          "processing_baseline": "02.12",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20210430T163901_R126_T16TDK_20210501T070255",
+          "scene_date": "2021-04-30",
+          "mean_ndvi": 0.1984,
+          "median_ndvi": 0.1877,
+          "valid_fraction": 0.972,
+          "processing_baseline": "02.12",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20210530T163901_R126_T16TDK_20210531T105115",
+          "scene_date": "2021-05-30",
+          "mean_ndvi": 0.2301,
+          "median_ndvi": 0.2188,
+          "valid_fraction": 0.9851,
+          "processing_baseline": "02.12",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20210604T163839_R126_T16TDK_20210605T093224",
+          "scene_date": "2021-06-04",
+          "mean_ndvi": 0.219,
+          "median_ndvi": 0.2041,
+          "valid_fraction": 0.9869,
+          "processing_baseline": "02.12",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20210704T163839_R126_T16TDK_20210705T061243",
+          "scene_date": "2021-07-04",
+          "mean_ndvi": 0.6028,
+          "median_ndvi": 0.5946,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "03.00",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20210828T163901_R126_T16TDL_20210829T021034",
+          "scene_date": "2021-08-28",
+          "mean_ndvi": 0.8843,
+          "median_ndvi": 0.9045,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "03.00",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20210912T163839_R126_T16TDK_20210913T084241",
+          "scene_date": "2021-09-12",
+          "mean_ndvi": 0.5694,
+          "median_ndvi": 0.5926,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "03.00",
+          "boa_add_offset": 0.0,
+          "encoding_source": "boa_add_offset"
+        }
+      ],
+      "dropped_scenes": [],
+      "rainfall": {
+        "total_in": 36.507,
+        "monthly_totals_in": {
+          "Mar": 3.304,
+          "Apr": 2.284,
+          "May": 4.496,
+          "Jun": 7.509,
+          "Jul": 3.615,
+          "Aug": 3.411,
+          "Sep": 3.08,
+          "Oct": 7.773,
+          "Nov": 1.035
+        },
+        "significant_event_count": 4,
+        "heavy_event_count": 1,
+        "low_14day_event_count": 1,
+        "longest_low_rain_days": 14,
+        "lowest_14day_total_in": 0.19,
+        "rainfall_note": "Measured rainfall conditions only; low-rainfall metrics are not a drought classification.",
+        "events": [
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2021-03-18",
+            "end_date": "2021-03-18",
+            "days": 1,
+            "measured_value": 0.9988,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2021-03-18 to 2021-03-18",
+            "detail": "peak 1.00 in on 2021-03-18; 1.00 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2021-05-09",
+            "end_date": "2021-05-09",
+            "days": 1,
+            "measured_value": 1.3681,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2021-05-09 to 2021-05-09",
+            "detail": "peak 1.37 in on 2021-05-09; 1.37 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2021-06-25",
+            "end_date": "2021-06-26",
+            "days": 2,
+            "measured_value": 1.6976,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2021-06-25 to 2021-06-26",
+            "detail": "peak 1.70 in on 2021-06-25; 2.76 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2021-10-24",
+            "end_date": "2021-10-24",
+            "days": 1,
+            "measured_value": 2.4677,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2021-10-24 to 2021-10-24",
+            "detail": "peak 2.47 in on 2021-10-24; 2.47 in across the event"
+          },
+          {
+            "event_type": "heavy_rainfall",
+            "start_date": "2021-10-24",
+            "end_date": "2021-10-24",
+            "days": 1,
+            "measured_value": 2.4677,
+            "threshold": 2.0,
+            "unit": "in",
+            "label": "Heavy rainfall 2021-10-24 to 2021-10-24",
+            "detail": "peak 2.47 in on 2021-10-24; 2.47 in across the event"
+          },
+          {
+            "event_type": "excessive_7day_rainfall",
+            "start_date": "2021-06-20",
+            "end_date": "2021-07-02",
+            "days": 13,
+            "measured_value": 5.1067,
+            "threshold": 3.0,
+            "unit": "in/7d",
+            "label": "7-day rainfall at or above 3.00 in",
+            "detail": "peak 7-day total 5.11 in ending 2021-06-30"
+          },
+          {
+            "event_type": "excessive_7day_rainfall",
+            "start_date": "2021-10-22",
+            "end_date": "2021-10-30",
+            "days": 9,
+            "measured_value": 3.6618,
+            "threshold": 3.0,
+            "unit": "in/7d",
+            "label": "7-day rainfall at or above 3.00 in",
+            "detail": "peak 7-day total 3.66 in ending 2021-10-30"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2021-07-26",
+            "end_date": "2021-08-08",
+            "days": 14,
+            "measured_value": 14.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 14 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.29 in"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2021-03-01",
+            "end_date": "2021-03-14",
+            "days": 14,
+            "measured_value": 0.1902,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.19 in ending 2021-03-14"
+          }
+        ]
+      },
+      "temperature": {
+        "days_ge_90f": 6,
+        "days_ge_95f": 0,
+        "max_temp_f": 92.7,
+        "min_temp_f": 18.43,
+        "frost_days": 49,
+        "freeze_days": 26,
+        "frost_day_dates": [
+          "2021-03-01",
+          "2021-03-02",
+          "2021-03-03",
+          "2021-03-04",
+          "2021-03-05",
+          "2021-03-06",
+          "2021-03-07",
+          "2021-03-12",
+          "2021-03-13",
+          "2021-03-15",
+          "2021-03-16",
+          "2021-03-17",
+          "2021-03-18",
+          "2021-03-19",
+          "2021-03-20",
+          "2021-03-21",
+          "2021-03-28",
+          "2021-03-29",
+          "2021-03-31",
+          "2021-04-01",
+          "2021-04-02",
+          "2021-04-03",
+          "2021-04-15",
+          "2021-04-20",
+          "2021-04-21",
+          "2021-04-22",
+          "2021-11-01",
+          "2021-11-02",
+          "2021-11-03",
+          "2021-11-04",
+          "2021-11-05",
+          "2021-11-06",
+          "2021-11-13",
+          "2021-11-14",
+          "2021-11-15",
+          "2021-11-16",
+          "2021-11-18",
+          "2021-11-19",
+          "2021-11-20",
+          "2021-11-21",
+          "2021-11-22",
+          "2021-11-23",
+          "2021-11-24",
+          "2021-11-25",
+          "2021-11-26",
+          "2021-11-27",
+          "2021-11-28",
+          "2021-11-29",
+          "2021-11-30"
+        ],
+        "freeze_day_dates": [
+          "2021-03-01",
+          "2021-03-02",
+          "2021-03-04",
+          "2021-03-05",
+          "2021-03-06",
+          "2021-03-07",
+          "2021-03-13",
+          "2021-03-19",
+          "2021-03-20",
+          "2021-03-29",
+          "2021-04-01",
+          "2021-04-02",
+          "2021-11-02",
+          "2021-11-03",
+          "2021-11-05",
+          "2021-11-14",
+          "2021-11-15",
+          "2021-11-18",
+          "2021-11-19",
+          "2021-11-22",
+          "2021-11-23",
+          "2021-11-25",
+          "2021-11-26",
+          "2021-11-27",
+          "2021-11-28",
+          "2021-11-29"
+        ],
+        "events": [
+          {
+            "event_type": "heat_wave",
+            "start_date": "2021-08-23",
+            "end_date": "2021-08-25",
+            "days": 3,
+            "measured_value": 92.6959,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "3-day heat event at or above 90 F",
+            "detail": "peak maximum 92.7 F"
+          },
+          {
+            "event_type": "first_fall_frost",
+            "start_date": "2021-11-01",
+            "end_date": "2021-11-01",
+            "days": 1,
+            "measured_value": 30.506,
+            "threshold": 32.0,
+            "unit": "degF",
+            "label": "First fall frost (min <= 32 F)",
+            "detail": "minimum 30.5 F"
+          },
+          {
+            "event_type": "first_fall_freeze",
+            "start_date": "2021-11-02",
+            "end_date": "2021-11-02",
+            "days": 1,
+            "measured_value": 27.032,
+            "threshold": 28.0,
+            "unit": "degF",
+            "label": "First fall freeze (min <= 28 F)",
+            "detail": "minimum 27.0 F"
+          }
+        ]
+      },
+      "ndvi_analysis": {
+        "peak_date": "2021-08-28",
+        "peak_value": 0.8843,
+        "events": [
+          {
+            "event_type": "rapid_canopy_development",
+            "start_date": "2021-06-04",
+            "end_date": "2021-07-04",
+            "days": 30,
+            "measured_value": 0.3838,
+            "threshold": 0.15,
+            "unit": "NDVI",
+            "label": "Rapid canopy development",
+            "detail": "change +0.38 over 30 days (+0.013/day)"
+          },
+          {
+            "event_type": "late_season_decline",
+            "start_date": "2021-08-28",
+            "end_date": "2021-09-12",
+            "days": 15,
+            "measured_value": 0.315,
+            "threshold": 0.25,
+            "unit": "NDVI",
+            "label": "Late-season NDVI decline",
+            "detail": "peak 0.88 to 0.57 over 15 days (-0.021/day)"
+          },
+          {
+            "event_type": "observation_gap",
+            "start_date": "2021-03-01",
+            "end_date": "2021-04-30",
+            "days": 60,
+            "measured_value": 60.0,
+            "threshold": 45.0,
+            "unit": "days",
+            "label": "60-day observation gap",
+            "detail": "no usable Sentinel observation in this interval"
+          },
+          {
+            "event_type": "observation_gap",
+            "start_date": "2021-07-04",
+            "end_date": "2021-08-28",
+            "days": 55,
+            "measured_value": 55.0,
+            "threshold": 45.0,
+            "unit": "days",
+            "label": "55-day observation gap",
+            "detail": "no usable Sentinel observation in this interval"
+          }
+        ],
+        "steps": [
+          {
+            "start_date": "2021-03-01",
+            "end_date": "2021-04-30",
+            "days": 60,
+            "delta": -0.005,
+            "rate_per_day": -8e-05
+          },
+          {
+            "start_date": "2021-04-30",
+            "end_date": "2021-05-30",
+            "days": 30,
+            "delta": 0.0317,
+            "rate_per_day": 0.00106
+          },
+          {
+            "start_date": "2021-05-30",
+            "end_date": "2021-06-04",
+            "days": 5,
+            "delta": -0.0111,
+            "rate_per_day": -0.00222
+          },
+          {
+            "start_date": "2021-06-04",
+            "end_date": "2021-07-04",
+            "days": 30,
+            "delta": 0.3838,
+            "rate_per_day": 0.01279
+          },
+          {
+            "start_date": "2021-07-04",
+            "end_date": "2021-08-28",
+            "days": 55,
+            "delta": 0.2815,
+            "rate_per_day": 0.00512
+          },
+          {
+            "start_date": "2021-08-28",
+            "end_date": "2021-09-12",
+            "days": 15,
+            "delta": -0.315,
+            "rate_per_day": -0.021
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "field_slug": "osm-1499460313",
+      "year": 2022,
+      "crop": {
+        "name": "Corn",
+        "pct": 97.51,
+        "label": "Corn 97.5%"
+      },
+      "output_png": "osm-1499460313_2022.png",
+      "seasonal_summary": {
+        "total_rainfall_in": 26.9,
+        "total_gdu_f": 3818.6,
+        "peak_ndvi": 0.893,
+        "peak_ndvi_date": "2022-08-18",
+        "days_ge_90f": 18,
+        "longest_low_rain_days": 21,
+        "lowest_14day_total_in": 0.03,
+        "significant_rain_event_count": 4,
+        "heavy_rain_event_count": 0,
+        "first_fall_freeze": "2022-11-12"
+      },
+      "storylines": [
+        "Season rainfall (1 Mar-30 Nov) totaled 26.9 in, with 4 significant (>=\u00a01.0\u00a0in) rainfall cluster(s). The largest single day was 1.59\u00a0in on 2022-10-25. The longest consecutive low-rainfall run (<0.10\u00a0in/day) lasted 21 days (2022-09-20 to 2022-10-10). The lowest rolling 14-day rainfall total was 0.03\u00a0in (window ending 2022-10-11). These are measured rainfall conditions, not a confirmed agricultural drought classification.",
+        "Sentinel NDVI peaked at 0.89 on 2022-08-18, rising +0.44 over 20 days from 2022-05-30.",
+        "The season had 18 day(s) at or above 90 F and 0 at or above 95 F; the longest heat event spanned 4 days (2022-07-20 to 2022-07-23). First fall frost (minimum at or below 32 F) was 2022-10-18, and the first freeze (at or below 28 F) was 2022-11-12.",
+        "NDVI declined 0.71 after peak, from 0.89 on 2022-08-18 to 0.18 on 2022-11-26. This is a measured decline; sparse observations alone cannot attribute a cause."
+      ],
+      "scene_count": 8,
+      "dropped_scene_count": 0,
+      "scenes": [
+        {
+          "scene_id": "S2B_MSIL2A_20220321T163859_R126_T16TDL_20220322T001912",
+          "scene_date": "2022-03-21",
+          "mean_ndvi": 0.1861,
+          "median_ndvi": 0.1856,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20220530T163839_R126_T16TDK_20220531T145825",
+          "scene_date": "2022-05-30",
+          "mean_ndvi": 0.248,
+          "median_ndvi": 0.2258,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20220619T163839_R126_T16TDK_20220621T053901",
+          "scene_date": "2022-06-19",
+          "mean_ndvi": 0.6895,
+          "median_ndvi": 0.6892,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20220709T163839_R126_T16TDL_20220711T222305",
+          "scene_date": "2022-07-09",
+          "mean_ndvi": 0.8875,
+          "median_ndvi": 0.8929,
+          "valid_fraction": 0.9848,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20220818T163839_R126_T16TDL_20220820T025740",
+          "scene_date": "2022-08-18",
+          "mean_ndvi": 0.8929,
+          "median_ndvi": 0.8906,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20220927T164039_R126_T16TDK_20240730T144156",
+          "scene_date": "2022-09-27",
+          "mean_ndvi": 0.6395,
+          "median_ndvi": 0.6544,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20221002T164131_R126_T16TDK_20221003T095444",
+          "scene_date": "2022-10-02",
+          "mean_ndvi": 0.5545,
+          "median_ndvi": 0.57,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20221126T164629_R126_T16TDL_20221201T172600",
+          "scene_date": "2022-11-26",
+          "mean_ndvi": 0.1817,
+          "median_ndvi": 0.1755,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "04.00",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        }
+      ],
+      "dropped_scenes": [],
+      "rainfall": {
+        "total_in": 26.902,
+        "monthly_totals_in": {
+          "Mar": 3.998,
+          "Apr": 2.757,
+          "May": 3.69,
+          "Jun": 1.827,
+          "Jul": 3.948,
+          "Aug": 4.74,
+          "Sep": 1.447,
+          "Oct": 2.724,
+          "Nov": 1.771
+        },
+        "significant_event_count": 4,
+        "heavy_event_count": 0,
+        "low_14day_event_count": 2,
+        "longest_low_rain_days": 21,
+        "lowest_14day_total_in": 0.033,
+        "rainfall_note": "Measured rainfall conditions only; low-rainfall metrics are not a drought classification.",
+        "events": [
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2022-03-30",
+            "end_date": "2022-03-30",
+            "days": 1,
+            "measured_value": 1.1559,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2022-03-30 to 2022-03-30",
+            "detail": "peak 1.16 in on 2022-03-30; 1.16 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2022-08-29",
+            "end_date": "2022-08-29",
+            "days": 1,
+            "measured_value": 1.0004,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2022-08-29 to 2022-08-29",
+            "detail": "peak 1.00 in on 2022-08-29; 1.00 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2022-10-25",
+            "end_date": "2022-10-25",
+            "days": 1,
+            "measured_value": 1.5945,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2022-10-25 to 2022-10-25",
+            "detail": "peak 1.59 in on 2022-10-25; 1.59 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2022-11-27",
+            "end_date": "2022-11-27",
+            "days": 1,
+            "measured_value": 1.1028,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2022-11-27 to 2022-11-27",
+            "detail": "peak 1.10 in on 2022-11-27; 1.10 in across the event"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2022-09-20",
+            "end_date": "2022-10-10",
+            "days": 21,
+            "measured_value": 21.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 21 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.17 in"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2022-11-06",
+            "end_date": "2022-11-26",
+            "days": 21,
+            "measured_value": 21.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 21 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.20 in"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2022-09-20",
+            "end_date": "2022-10-11",
+            "days": 22,
+            "measured_value": 0.0335,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.03 in ending 2022-10-09"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2022-11-06",
+            "end_date": "2022-11-26",
+            "days": 21,
+            "measured_value": 0.1429,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.14 in ending 2022-11-26"
+          }
+        ]
+      },
+      "temperature": {
+        "days_ge_90f": 18,
+        "days_ge_95f": 0,
+        "max_temp_f": 93.99,
+        "min_temp_f": 11.62,
+        "frost_days": 45,
+        "freeze_days": 28,
+        "frost_day_dates": [
+          "2022-03-01",
+          "2022-03-02",
+          "2022-03-03",
+          "2022-03-04",
+          "2022-03-07",
+          "2022-03-08",
+          "2022-03-09",
+          "2022-03-10",
+          "2022-03-11",
+          "2022-03-12",
+          "2022-03-13",
+          "2022-03-20",
+          "2022-03-26",
+          "2022-03-27",
+          "2022-03-28",
+          "2022-03-29",
+          "2022-03-31",
+          "2022-04-01",
+          "2022-04-02",
+          "2022-04-03",
+          "2022-04-09",
+          "2022-04-10",
+          "2022-04-14",
+          "2022-04-17",
+          "2022-04-19",
+          "2022-04-27",
+          "2022-10-18",
+          "2022-10-19",
+          "2022-10-20",
+          "2022-11-11",
+          "2022-11-12",
+          "2022-11-13",
+          "2022-11-14",
+          "2022-11-15",
+          "2022-11-16",
+          "2022-11-17",
+          "2022-11-18",
+          "2022-11-19",
+          "2022-11-20",
+          "2022-11-21",
+          "2022-11-22",
+          "2022-11-23",
+          "2022-11-25",
+          "2022-11-26",
+          "2022-11-30"
+        ],
+        "freeze_day_dates": [
+          "2022-03-02",
+          "2022-03-03",
+          "2022-03-04",
+          "2022-03-07",
+          "2022-03-08",
+          "2022-03-09",
+          "2022-03-10",
+          "2022-03-11",
+          "2022-03-12",
+          "2022-03-13",
+          "2022-03-26",
+          "2022-03-27",
+          "2022-03-28",
+          "2022-03-29",
+          "2022-04-01",
+          "2022-04-02",
+          "2022-04-17",
+          "2022-11-12",
+          "2022-11-13",
+          "2022-11-14",
+          "2022-11-16",
+          "2022-11-17",
+          "2022-11-18",
+          "2022-11-19",
+          "2022-11-20",
+          "2022-11-21",
+          "2022-11-26",
+          "2022-11-30"
+        ],
+        "events": [
+          {
+            "event_type": "heat_wave",
+            "start_date": "2022-07-20",
+            "end_date": "2022-07-23",
+            "days": 4,
+            "measured_value": 93.488,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "4-day heat event at or above 90 F",
+            "detail": "peak maximum 93.5 F"
+          },
+          {
+            "event_type": "heat_wave",
+            "start_date": "2022-08-01",
+            "end_date": "2022-08-03",
+            "days": 3,
+            "measured_value": 92.336,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "3-day heat event at or above 90 F",
+            "detail": "peak maximum 92.3 F"
+          },
+          {
+            "event_type": "first_fall_frost",
+            "start_date": "2022-10-18",
+            "end_date": "2022-10-18",
+            "days": 1,
+            "measured_value": 30.236,
+            "threshold": 32.0,
+            "unit": "degF",
+            "label": "First fall frost (min <= 32 F)",
+            "detail": "minimum 30.2 F"
+          },
+          {
+            "event_type": "first_fall_freeze",
+            "start_date": "2022-11-12",
+            "end_date": "2022-11-12",
+            "days": 1,
+            "measured_value": 27.986,
+            "threshold": 28.0,
+            "unit": "degF",
+            "label": "First fall freeze (min <= 28 F)",
+            "detail": "minimum 28.0 F"
+          }
+        ]
+      },
+      "ndvi_analysis": {
+        "peak_date": "2022-08-18",
+        "peak_value": 0.8929,
+        "events": [
+          {
+            "event_type": "rapid_canopy_development",
+            "start_date": "2022-05-30",
+            "end_date": "2022-06-19",
+            "days": 20,
+            "measured_value": 0.4415,
+            "threshold": 0.15,
+            "unit": "NDVI",
+            "label": "Rapid canopy development",
+            "detail": "change +0.44 over 20 days (+0.022/day)"
+          },
+          {
+            "event_type": "late_season_decline",
+            "start_date": "2022-08-18",
+            "end_date": "2022-11-26",
+            "days": 100,
+            "measured_value": 0.7113,
+            "threshold": 0.25,
+            "unit": "NDVI",
+            "label": "Late-season NDVI decline",
+            "detail": "peak 0.89 to 0.18 over 100 days (-0.007/day)"
+          },
+          {
+            "event_type": "observation_gap",
+            "start_date": "2022-03-21",
+            "end_date": "2022-05-30",
+            "days": 70,
+            "measured_value": 70.0,
+            "threshold": 45.0,
+            "unit": "days",
+            "label": "70-day observation gap",
+            "detail": "no usable Sentinel observation in this interval"
+          },
+          {
+            "event_type": "observation_gap",
+            "start_date": "2022-10-02",
+            "end_date": "2022-11-26",
+            "days": 55,
+            "measured_value": 55.0,
+            "threshold": 45.0,
+            "unit": "days",
+            "label": "55-day observation gap",
+            "detail": "no usable Sentinel observation in this interval"
+          }
+        ],
+        "steps": [
+          {
+            "start_date": "2022-03-21",
+            "end_date": "2022-05-30",
+            "days": 70,
+            "delta": 0.0618,
+            "rate_per_day": 0.00088
+          },
+          {
+            "start_date": "2022-05-30",
+            "end_date": "2022-06-19",
+            "days": 20,
+            "delta": 0.4415,
+            "rate_per_day": 0.02208
+          },
+          {
+            "start_date": "2022-06-19",
+            "end_date": "2022-07-09",
+            "days": 20,
+            "delta": 0.198,
+            "rate_per_day": 0.0099
+          },
+          {
+            "start_date": "2022-07-09",
+            "end_date": "2022-08-18",
+            "days": 40,
+            "delta": 0.0054,
+            "rate_per_day": 0.00014
+          },
+          {
+            "start_date": "2022-08-18",
+            "end_date": "2022-09-27",
+            "days": 40,
+            "delta": -0.2534,
+            "rate_per_day": -0.00633
+          },
+          {
+            "start_date": "2022-09-27",
+            "end_date": "2022-10-02",
+            "days": 5,
+            "delta": -0.085,
+            "rate_per_day": -0.017
+          },
+          {
+            "start_date": "2022-10-02",
+            "end_date": "2022-11-26",
+            "days": 55,
+            "delta": -0.3729,
+            "rate_per_day": -0.00678
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "field_slug": "osm-1499460313",
+      "year": 2023,
+      "crop": {
+        "name": "Soybeans",
+        "pct": 98.17,
+        "label": "Soybeans 98.2%"
+      },
+      "output_png": "osm-1499460313_2023.png",
+      "seasonal_summary": {
+        "total_rainfall_in": 26.07,
+        "total_gdu_f": 3764.0,
+        "peak_ndvi": 0.904,
+        "peak_ndvi_date": "2023-09-02",
+        "days_ge_90f": 23,
+        "longest_low_rain_days": 21,
+        "lowest_14day_total_in": 0.01,
+        "significant_rain_event_count": 3,
+        "heavy_rain_event_count": 1,
+        "first_fall_freeze": "2023-10-30"
+      },
+      "storylines": [
+        "Season rainfall (1 Mar-30 Nov) totaled 26.1 in, with 3 significant (>=\u00a01.0\u00a0in) rainfall cluster(s), 1 of which reached heavy (>=\u00a02.0\u00a0in) intensity. The largest single day was 2.00\u00a0in on 2023-08-05. The longest consecutive low-rainfall run (<0.10\u00a0in/day) lasted 21 days (2023-10-30 to 2023-11-19). The lowest rolling 14-day rainfall total was 0.01\u00a0in (window ending 2023-11-19). These are measured rainfall conditions, not a confirmed agricultural drought classification.",
+        "Sentinel NDVI peaked at 0.90 on 2023-09-02, rising +0.57 over 40 days from 2023-06-09.",
+        "The season had 23 day(s) at or above 90 F and 2 at or above 95 F; the longest heat event spanned 6 days (2023-08-20 to 2023-08-25). First fall frost (minimum at or below 32 F) was 2023-10-30, and the first freeze (at or below 28 F) was 2023-10-30.",
+        "NDVI declined 0.64 after peak, from 0.90 on 2023-09-02 to 0.26 on 2023-10-02. This is a measured decline; sparse observations alone cannot attribute a cause."
+      ],
+      "scene_count": 8,
+      "dropped_scene_count": 0,
+      "scenes": [
+        {
+          "scene_id": "S2B_MSIL2A_20230326T163839_R126_T16TDK_20230326T235805",
+          "scene_date": "2023-03-26",
+          "mean_ndvi": 0.158,
+          "median_ndvi": 0.1524,
+          "valid_fraction": 0.9808,
+          "processing_baseline": "05.09",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20230415T163839_R126_T16TDK_20230415T224018",
+          "scene_date": "2023-04-15",
+          "mean_ndvi": 0.1554,
+          "median_ndvi": 0.1516,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.09",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20230505T163839_R126_T16TDK_20230505T234406",
+          "scene_date": "2023-05-05",
+          "mean_ndvi": 0.1806,
+          "median_ndvi": 0.1747,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.09",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20230609T163841_R126_T16TDK_20230610T022614",
+          "scene_date": "2023-06-09",
+          "mean_ndvi": 0.2397,
+          "median_ndvi": 0.207,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.09",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20230719T163841_R126_T16TDK_20230720T023214",
+          "scene_date": "2023-07-19",
+          "mean_ndvi": 0.81,
+          "median_ndvi": 0.8271,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.09",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20230828T163841_R126_T16TDK_20241027T200604",
+          "scene_date": "2023-08-28",
+          "mean_ndvi": 0.8941,
+          "median_ndvi": 0.9082,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20230902T163839_R126_T16TDL_20230902T234646",
+          "scene_date": "2023-09-02",
+          "mean_ndvi": 0.9038,
+          "median_ndvi": 0.9271,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.09",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20231002T164029_R126_T16TDK_20241027T175703",
+          "scene_date": "2023-10-02",
+          "mean_ndvi": 0.2632,
+          "median_ndvi": 0.2538,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        }
+      ],
+      "dropped_scenes": [],
+      "rainfall": {
+        "total_in": 26.07,
+        "monthly_totals_in": {
+          "Mar": 4.674,
+          "Apr": 1.593,
+          "May": 2.07,
+          "Jun": 1.746,
+          "Jul": 5.043,
+          "Aug": 4.059,
+          "Sep": 1.92,
+          "Oct": 4.206,
+          "Nov": 0.756
+        },
+        "significant_event_count": 3,
+        "heavy_event_count": 1,
+        "low_14day_event_count": 2,
+        "longest_low_rain_days": 21,
+        "lowest_14day_total_in": 0.013,
+        "rainfall_note": "Measured rainfall conditions only; low-rainfall metrics are not a drought classification.",
+        "events": [
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2023-03-03",
+            "end_date": "2023-03-03",
+            "days": 1,
+            "measured_value": 1.4433,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2023-03-03 to 2023-03-03",
+            "detail": "peak 1.44 in on 2023-03-03; 1.44 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2023-08-05",
+            "end_date": "2023-08-05",
+            "days": 1,
+            "measured_value": 1.9965,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2023-08-05 to 2023-08-05",
+            "detail": "peak 2.00 in on 2023-08-05; 2.00 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2023-10-13",
+            "end_date": "2023-10-13",
+            "days": 1,
+            "measured_value": 1.0512,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2023-10-13 to 2023-10-13",
+            "detail": "peak 1.05 in on 2023-10-13; 1.05 in across the event"
+          },
+          {
+            "event_type": "heavy_rainfall",
+            "start_date": "2023-08-05",
+            "end_date": "2023-08-05",
+            "days": 1,
+            "measured_value": 1.9965,
+            "threshold": 2.0,
+            "unit": "in",
+            "label": "Heavy rainfall 2023-08-05 to 2023-08-05",
+            "detail": "peak 2.00 in on 2023-08-05; 2.00 in across the event"
+          },
+          {
+            "event_type": "excessive_7day_rainfall",
+            "start_date": "2023-08-03",
+            "end_date": "2023-08-11",
+            "days": 9,
+            "measured_value": 3.2886,
+            "threshold": 3.0,
+            "unit": "in/7d",
+            "label": "7-day rainfall at or above 3.00 in",
+            "detail": "peak 7-day total 3.29 in ending 2023-08-11"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2023-10-30",
+            "end_date": "2023-11-19",
+            "days": 21,
+            "measured_value": 21.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 21 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.05 in"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2023-05-15",
+            "end_date": "2023-06-05",
+            "days": 22,
+            "measured_value": 0.1524,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.15 in ending 2023-05-30"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2023-10-30",
+            "end_date": "2023-11-19",
+            "days": 21,
+            "measured_value": 0.0134,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.01 in ending 2023-11-15"
+          }
+        ]
+      },
+      "temperature": {
+        "days_ge_90f": 23,
+        "days_ge_95f": 2,
+        "max_temp_f": 97.88,
+        "min_temp_f": 15.98,
+        "frost_days": 44,
+        "freeze_days": 26,
+        "frost_day_dates": [
+          "2023-03-02",
+          "2023-03-03",
+          "2023-03-04",
+          "2023-03-05",
+          "2023-03-08",
+          "2023-03-09",
+          "2023-03-10",
+          "2023-03-11",
+          "2023-03-12",
+          "2023-03-13",
+          "2023-03-14",
+          "2023-03-15",
+          "2023-03-17",
+          "2023-03-18",
+          "2023-03-19",
+          "2023-03-20",
+          "2023-03-21",
+          "2023-03-27",
+          "2023-03-28",
+          "2023-03-29",
+          "2023-03-30",
+          "2023-04-01",
+          "2023-04-02",
+          "2023-04-07",
+          "2023-04-18",
+          "2023-04-23",
+          "2023-04-24",
+          "2023-10-30",
+          "2023-10-31",
+          "2023-11-01",
+          "2023-11-02",
+          "2023-11-10",
+          "2023-11-11",
+          "2023-11-15",
+          "2023-11-18",
+          "2023-11-19",
+          "2023-11-22",
+          "2023-11-23",
+          "2023-11-24",
+          "2023-11-25",
+          "2023-11-26",
+          "2023-11-27",
+          "2023-11-28",
+          "2023-11-29"
+        ],
+        "freeze_day_dates": [
+          "2023-03-03",
+          "2023-03-04",
+          "2023-03-10",
+          "2023-03-11",
+          "2023-03-12",
+          "2023-03-13",
+          "2023-03-14",
+          "2023-03-15",
+          "2023-03-17",
+          "2023-03-18",
+          "2023-03-19",
+          "2023-03-20",
+          "2023-03-28",
+          "2023-03-29",
+          "2023-03-30",
+          "2023-04-02",
+          "2023-10-30",
+          "2023-10-31",
+          "2023-11-01",
+          "2023-11-02",
+          "2023-11-11",
+          "2023-11-25",
+          "2023-11-26",
+          "2023-11-27",
+          "2023-11-28",
+          "2023-11-29"
+        ],
+        "events": [
+          {
+            "event_type": "heat_wave",
+            "start_date": "2023-07-24",
+            "end_date": "2023-07-28",
+            "days": 5,
+            "measured_value": 97.88,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "5-day heat event at or above 90 F",
+            "detail": "peak maximum 97.9 F"
+          },
+          {
+            "event_type": "heat_wave",
+            "start_date": "2023-08-20",
+            "end_date": "2023-08-25",
+            "days": 6,
+            "measured_value": 94.442,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "6-day heat event at or above 90 F",
+            "detail": "peak maximum 94.4 F"
+          },
+          {
+            "event_type": "heat_wave",
+            "start_date": "2023-09-03",
+            "end_date": "2023-09-05",
+            "days": 3,
+            "measured_value": 93.218,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "3-day heat event at or above 90 F",
+            "detail": "peak maximum 93.2 F"
+          },
+          {
+            "event_type": "first_fall_frost",
+            "start_date": "2023-10-30",
+            "end_date": "2023-10-30",
+            "days": 1,
+            "measured_value": 26.348,
+            "threshold": 32.0,
+            "unit": "degF",
+            "label": "First fall frost (min <= 32 F)",
+            "detail": "minimum 26.3 F"
+          },
+          {
+            "event_type": "first_fall_freeze",
+            "start_date": "2023-10-30",
+            "end_date": "2023-10-30",
+            "days": 1,
+            "measured_value": 26.348,
+            "threshold": 28.0,
+            "unit": "degF",
+            "label": "First fall freeze (min <= 28 F)",
+            "detail": "minimum 26.3 F"
+          }
+        ]
+      },
+      "ndvi_analysis": {
+        "peak_date": "2023-09-02",
+        "peak_value": 0.9038,
+        "events": [
+          {
+            "event_type": "rapid_canopy_development",
+            "start_date": "2023-06-09",
+            "end_date": "2023-07-19",
+            "days": 40,
+            "measured_value": 0.5703,
+            "threshold": 0.15,
+            "unit": "NDVI",
+            "label": "Rapid canopy development",
+            "detail": "change +0.57 over 40 days (+0.014/day)"
+          },
+          {
+            "event_type": "late_season_decline",
+            "start_date": "2023-09-02",
+            "end_date": "2023-10-02",
+            "days": 30,
+            "measured_value": 0.6407,
+            "threshold": 0.25,
+            "unit": "NDVI",
+            "label": "Late-season NDVI decline",
+            "detail": "peak 0.90 to 0.26 over 30 days (-0.021/day)"
+          }
+        ],
+        "steps": [
+          {
+            "start_date": "2023-03-26",
+            "end_date": "2023-04-15",
+            "days": 20,
+            "delta": -0.0026,
+            "rate_per_day": -0.00013
+          },
+          {
+            "start_date": "2023-04-15",
+            "end_date": "2023-05-05",
+            "days": 20,
+            "delta": 0.0252,
+            "rate_per_day": 0.00126
+          },
+          {
+            "start_date": "2023-05-05",
+            "end_date": "2023-06-09",
+            "days": 35,
+            "delta": 0.0591,
+            "rate_per_day": 0.00169
+          },
+          {
+            "start_date": "2023-06-09",
+            "end_date": "2023-07-19",
+            "days": 40,
+            "delta": 0.5703,
+            "rate_per_day": 0.01426
+          },
+          {
+            "start_date": "2023-07-19",
+            "end_date": "2023-08-28",
+            "days": 40,
+            "delta": 0.0841,
+            "rate_per_day": 0.0021
+          },
+          {
+            "start_date": "2023-08-28",
+            "end_date": "2023-09-02",
+            "days": 5,
+            "delta": 0.0097,
+            "rate_per_day": 0.00194
+          },
+          {
+            "start_date": "2023-09-02",
+            "end_date": "2023-10-02",
+            "days": 30,
+            "delta": -0.6407,
+            "rate_per_day": -0.02136
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "field_slug": "osm-1499460313",
+      "year": 2024,
+      "crop": {
+        "name": "Corn",
+        "pct": 99.28,
+        "label": "Corn 99.3%"
+      },
+      "output_png": "osm-1499460313_2024.png",
+      "seasonal_summary": {
+        "total_rainfall_in": 31.43,
+        "total_gdu_f": 4079.3,
+        "peak_ndvi": 0.853,
+        "peak_ndvi_date": "2024-08-27",
+        "days_ge_90f": 18,
+        "longest_low_rain_days": 26,
+        "lowest_14day_total_in": 0.03,
+        "significant_rain_event_count": 3,
+        "heavy_rain_event_count": 1,
+        "first_fall_freeze": "2024-11-26"
+      },
+      "storylines": [
+        "Season rainfall (1 Mar-30 Nov) totaled 31.4 in, with 3 significant (>=\u00a01.0\u00a0in) rainfall cluster(s), 1 of which reached heavy (>=\u00a02.0\u00a0in) intensity. The largest single day was 2.20\u00a0in on 2024-07-09. The longest consecutive low-rainfall run (<0.10\u00a0in/day) lasted 26 days (2024-09-28 to 2024-10-23). The lowest rolling 14-day rainfall total was 0.03\u00a0in (window ending 2024-10-30). These are measured rainfall conditions, not a confirmed agricultural drought classification.",
+        "Sentinel NDVI peaked at 0.85 on 2024-08-27, rising +0.43 over 30 days from 2024-06-13.",
+        "The season had 18 day(s) at or above 90 F and 3 at or above 95 F; the longest heat event spanned 7 days (2024-08-24 to 2024-08-30). First fall frost (minimum at or below 32 F) was 2024-11-21, and the first freeze (at or below 28 F) was 2024-11-26.",
+        "NDVI declined 0.75 after peak, from 0.85 on 2024-08-27 to 0.11 on 2024-11-10. This is a measured decline; sparse observations alone cannot attribute a cause.",
+        "The rapid NDVI increase from 2024-06-13 to 2024-07-13 coincided within 10 days of significant (>= 1.0 in) rainfall starting 2024-07-09. This is a timing association, not evidence of causation."
+      ],
+      "scene_count": 9,
+      "dropped_scene_count": 0,
+      "scenes": [
+        {
+          "scene_id": "S2B_MSIL2A_20240310T164009_R126_T16TDK_20240310T221349",
+          "scene_date": "2024-03-10",
+          "mean_ndvi": 0.21,
+          "median_ndvi": 0.2045,
+          "valid_fraction": 0.6433,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20240414T163841_R126_T16TDL_20240415T004639",
+          "scene_date": "2024-04-14",
+          "mean_ndvi": 0.1868,
+          "median_ndvi": 0.1862,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20240519T163839_R126_T16TDL_20240519T224313",
+          "scene_date": "2024-05-19",
+          "mean_ndvi": 0.1845,
+          "median_ndvi": 0.1808,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20240613T163901_R126_T16TDK_20240614T010651",
+          "scene_date": "2024-06-13",
+          "mean_ndvi": 0.3685,
+          "median_ndvi": 0.3757,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20240713T163901_R126_T16TDL_20240714T012857",
+          "scene_date": "2024-07-13",
+          "mean_ndvi": 0.8004,
+          "median_ndvi": 0.8957,
+          "valid_fraction": 0.7294,
+          "processing_baseline": "05.10",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20240827T163859_R126_T16TDK_20240827T205434",
+          "scene_date": "2024-08-27",
+          "mean_ndvi": 0.8533,
+          "median_ndvi": 0.8568,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20240921T164011_R126_T16TDL_20240921T224952",
+          "scene_date": "2024-09-21",
+          "mean_ndvi": 0.6446,
+          "median_ndvi": 0.6493,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20241011T164221_R126_T16TDL_20241011T221646",
+          "scene_date": "2024-10-11",
+          "mean_ndvi": 0.2592,
+          "median_ndvi": 0.2536,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20241110T164521_R126_T16TDK_20241110T201706",
+          "scene_date": "2024-11-10",
+          "mean_ndvi": 0.1079,
+          "median_ndvi": 0.112,
+          "valid_fraction": 0.6096,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        }
+      ],
+      "dropped_scenes": [],
+      "rainfall": {
+        "total_in": 31.433,
+        "monthly_totals_in": {
+          "Mar": 2.731,
+          "Apr": 6.153,
+          "May": 3.926,
+          "Jun": 2.719,
+          "Jul": 5.977,
+          "Aug": 3.319,
+          "Sep": 2.775,
+          "Oct": 0.541,
+          "Nov": 3.293
+        },
+        "significant_event_count": 3,
+        "heavy_event_count": 1,
+        "low_14day_event_count": 2,
+        "longest_low_rain_days": 26,
+        "lowest_14day_total_in": 0.03,
+        "rainfall_note": "Measured rainfall conditions only; low-rainfall metrics are not a drought classification.",
+        "events": [
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2024-07-09",
+            "end_date": "2024-07-09",
+            "days": 1,
+            "measured_value": 2.2043,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2024-07-09 to 2024-07-09",
+            "detail": "peak 2.20 in on 2024-07-09; 2.20 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2024-09-23",
+            "end_date": "2024-09-23",
+            "days": 1,
+            "measured_value": 1.4465,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2024-09-23 to 2024-09-23",
+            "detail": "peak 1.45 in on 2024-09-23; 1.45 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2024-11-04",
+            "end_date": "2024-11-04",
+            "days": 1,
+            "measured_value": 1.4323,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2024-11-04 to 2024-11-04",
+            "detail": "peak 1.43 in on 2024-11-04; 1.43 in across the event"
+          },
+          {
+            "event_type": "heavy_rainfall",
+            "start_date": "2024-07-09",
+            "end_date": "2024-07-09",
+            "days": 1,
+            "measured_value": 2.2043,
+            "threshold": 2.0,
+            "unit": "in",
+            "label": "Heavy rainfall 2024-07-09 to 2024-07-09",
+            "detail": "peak 2.20 in on 2024-07-09; 2.20 in across the event"
+          },
+          {
+            "event_type": "excessive_7day_rainfall",
+            "start_date": "2024-07-04",
+            "end_date": "2024-07-15",
+            "days": 12,
+            "measured_value": 4.0378,
+            "threshold": 3.0,
+            "unit": "in/7d",
+            "label": "7-day rainfall at or above 3.00 in",
+            "detail": "peak 7-day total 4.04 in ending 2024-07-15"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2024-09-01",
+            "end_date": "2024-09-21",
+            "days": 21,
+            "measured_value": 21.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 21 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.13 in"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2024-09-28",
+            "end_date": "2024-10-23",
+            "days": 26,
+            "measured_value": 26.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 26 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.17 in"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2024-09-01",
+            "end_date": "2024-09-21",
+            "days": 21,
+            "measured_value": 0.0417,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.04 in ending 2024-09-19"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2024-09-28",
+            "end_date": "2024-10-30",
+            "days": 33,
+            "measured_value": 0.0299,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.03 in ending 2024-10-13"
+          }
+        ]
+      },
+      "temperature": {
+        "days_ge_90f": 18,
+        "days_ge_95f": 3,
+        "max_temp_f": 97.07,
+        "min_temp_f": 18.95,
+        "frost_days": 25,
+        "freeze_days": 16,
+        "frost_day_dates": [
+          "2024-03-01",
+          "2024-03-09",
+          "2024-03-10",
+          "2024-03-11",
+          "2024-03-17",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-23",
+          "2024-03-24",
+          "2024-03-27",
+          "2024-03-28",
+          "2024-04-05",
+          "2024-04-06",
+          "2024-04-21",
+          "2024-04-24",
+          "2024-04-25",
+          "2024-11-21",
+          "2024-11-26",
+          "2024-11-27",
+          "2024-11-28",
+          "2024-11-29",
+          "2024-11-30"
+        ],
+        "freeze_day_dates": [
+          "2024-03-01",
+          "2024-03-10",
+          "2024-03-11",
+          "2024-03-17",
+          "2024-03-18",
+          "2024-03-19",
+          "2024-03-20",
+          "2024-03-21",
+          "2024-03-22",
+          "2024-03-24",
+          "2024-03-28",
+          "2024-04-06",
+          "2024-11-26",
+          "2024-11-28",
+          "2024-11-29",
+          "2024-11-30"
+        ],
+        "events": [
+          {
+            "event_type": "heat_wave",
+            "start_date": "2024-08-24",
+            "end_date": "2024-08-30",
+            "days": 7,
+            "measured_value": 97.07,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "7-day heat event at or above 90 F",
+            "detail": "peak maximum 97.1 F"
+          },
+          {
+            "event_type": "heat_wave",
+            "start_date": "2024-09-19",
+            "end_date": "2024-09-21",
+            "days": 3,
+            "measured_value": 92.012,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "3-day heat event at or above 90 F",
+            "detail": "peak maximum 92.0 F"
+          },
+          {
+            "event_type": "first_fall_frost",
+            "start_date": "2024-11-21",
+            "end_date": "2024-11-21",
+            "days": 1,
+            "measured_value": 28.94,
+            "threshold": 32.0,
+            "unit": "degF",
+            "label": "First fall frost (min <= 32 F)",
+            "detail": "minimum 28.9 F"
+          },
+          {
+            "event_type": "first_fall_freeze",
+            "start_date": "2024-11-26",
+            "end_date": "2024-11-26",
+            "days": 1,
+            "measured_value": 23.594,
+            "threshold": 28.0,
+            "unit": "degF",
+            "label": "First fall freeze (min <= 28 F)",
+            "detail": "minimum 23.6 F"
+          }
+        ]
+      },
+      "ndvi_analysis": {
+        "peak_date": "2024-08-27",
+        "peak_value": 0.8533,
+        "events": [
+          {
+            "event_type": "rapid_canopy_development",
+            "start_date": "2024-06-13",
+            "end_date": "2024-07-13",
+            "days": 30,
+            "measured_value": 0.4319,
+            "threshold": 0.15,
+            "unit": "NDVI",
+            "label": "Rapid canopy development",
+            "detail": "change +0.43 over 30 days (+0.014/day)"
+          },
+          {
+            "event_type": "late_season_decline",
+            "start_date": "2024-08-27",
+            "end_date": "2024-11-10",
+            "days": 75,
+            "measured_value": 0.7453,
+            "threshold": 0.25,
+            "unit": "NDVI",
+            "label": "Late-season NDVI decline",
+            "detail": "peak 0.85 to 0.11 over 75 days (-0.010/day)"
+          }
+        ],
+        "steps": [
+          {
+            "start_date": "2024-03-10",
+            "end_date": "2024-04-14",
+            "days": 35,
+            "delta": -0.0231,
+            "rate_per_day": -0.00066
+          },
+          {
+            "start_date": "2024-04-14",
+            "end_date": "2024-05-19",
+            "days": 35,
+            "delta": -0.0024,
+            "rate_per_day": -7e-05
+          },
+          {
+            "start_date": "2024-05-19",
+            "end_date": "2024-06-13",
+            "days": 25,
+            "delta": 0.184,
+            "rate_per_day": 0.00736
+          },
+          {
+            "start_date": "2024-06-13",
+            "end_date": "2024-07-13",
+            "days": 30,
+            "delta": 0.4319,
+            "rate_per_day": 0.0144
+          },
+          {
+            "start_date": "2024-07-13",
+            "end_date": "2024-08-27",
+            "days": 45,
+            "delta": 0.0528,
+            "rate_per_day": 0.00117
+          },
+          {
+            "start_date": "2024-08-27",
+            "end_date": "2024-09-21",
+            "days": 25,
+            "delta": -0.2087,
+            "rate_per_day": -0.00835
+          },
+          {
+            "start_date": "2024-09-21",
+            "end_date": "2024-10-11",
+            "days": 20,
+            "delta": -0.3854,
+            "rate_per_day": -0.01927
+          },
+          {
+            "start_date": "2024-10-11",
+            "end_date": "2024-11-10",
+            "days": 30,
+            "delta": -0.1512,
+            "rate_per_day": -0.00504
+          }
+        ]
+      },
+      "warnings": []
+    },
+    {
+      "field_slug": "osm-1499460313",
+      "year": 2025,
+      "crop": {
+        "name": "Soybeans",
+        "pct": 99.41,
+        "label": "Soybeans 99.4%"
+      },
+      "output_png": "osm-1499460313_2025.png",
+      "seasonal_summary": {
+        "total_rainfall_in": 28.52,
+        "total_gdu_f": 4023.3,
+        "peak_ndvi": 0.93,
+        "peak_ndvi_date": "2025-08-09",
+        "days_ge_90f": 29,
+        "longest_low_rain_days": 18,
+        "lowest_14day_total_in": 0.05,
+        "significant_rain_event_count": 4,
+        "heavy_rain_event_count": 1,
+        "first_fall_freeze": "2025-11-09"
+      },
+      "storylines": [
+        "Season rainfall (1 Mar-30 Nov) totaled 28.5 in, with 4 significant (>=\u00a01.0\u00a0in) rainfall cluster(s), 1 of which reached heavy (>=\u00a02.0\u00a0in) intensity. The largest single day was 2.18\u00a0in on 2025-06-04. The longest consecutive low-rainfall run (<0.10\u00a0in/day) lasted 18 days (2025-10-20 to 2025-11-06). The lowest rolling 14-day rainfall total was 0.05\u00a0in (window ending 2025-11-07). These are measured rainfall conditions, not a confirmed agricultural drought classification.",
+        "Sentinel NDVI peaked at 0.93 on 2025-08-09, rising +0.64 over 60 days from 2025-06-10.",
+        "The season had 29 day(s) at or above 90 F and 0 at or above 95 F; the longest heat event spanned 7 days (2025-08-07 to 2025-08-13). First fall frost (minimum at or below 32 F) was 2025-10-24, and the first freeze (at or below 28 F) was 2025-11-09.",
+        "NDVI declined 0.75 after peak, from 0.93 on 2025-08-09 to 0.18 on 2025-10-26. This is a measured decline; sparse observations alone cannot attribute a cause.",
+        "A 7-day heat event (2025-08-07 to 2025-08-13) overlapped a midseason NDVI decline (2025-08-09 to 2025-09-11). The timing is an association only, not a confirmed stress cause."
+      ],
+      "scene_count": 8,
+      "dropped_scene_count": 1,
+      "scenes": [
+        {
+          "scene_id": "S2C_MSIL2A_20250310T164141_R126_T16TDL_20250310T215214",
+          "scene_date": "2025-03-10",
+          "mean_ndvi": 0.1636,
+          "median_ndvi": 0.1583,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20250424T163839_R126_T16TDL_20250424T202651",
+          "scene_date": "2025-04-24",
+          "mean_ndvi": 0.1552,
+          "median_ndvi": 0.1559,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2C_MSIL2A_20250509T163901_R126_T16TDK_20250509T221215",
+          "scene_date": "2025-05-09",
+          "mean_ndvi": 0.1929,
+          "median_ndvi": 0.1884,
+          "valid_fraction": 0.9227,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20250610T164711_R126_T16TDL_20250611T010715",
+          "scene_date": "2025-06-10",
+          "mean_ndvi": 0.2909,
+          "median_ndvi": 0.2773,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2A_MSIL2A_20250809T164701_R126_T16TDL_20250810T011758",
+          "scene_date": "2025-08-09",
+          "mean_ndvi": 0.9305,
+          "median_ndvi": 0.9331,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2B_MSIL2A_20250911T163839_R126_T16TDL_20250911T215646",
+          "scene_date": "2025-09-11",
+          "mean_ndvi": 0.686,
+          "median_ndvi": 0.6984,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2C_MSIL2A_20251026T164411_R126_T16TDL_20251026T203018",
+          "scene_date": "2025-10-26",
+          "mean_ndvi": 0.1756,
+          "median_ndvi": 0.1686,
+          "valid_fraction": 0.9928,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        },
+        {
+          "scene_id": "S2C_MSIL2A_20251105T164511_R126_T16TDK_20251105T203212",
+          "scene_date": "2025-11-05",
+          "mean_ndvi": 0.1843,
+          "median_ndvi": 0.1851,
+          "valid_fraction": 0.9941,
+          "processing_baseline": "05.11",
+          "boa_add_offset": -1000.0,
+          "encoding_source": "boa_add_offset"
+        }
+      ],
+      "dropped_scenes": [
+        {
+          "scene_id": "S2C_MSIL2A_20250708T163921_R126_T16TDK_20250708T215217",
+          "scene_date": "2025-07-08",
+          "reason": "valid fraction 0.006 < 0.50",
+          "valid_fraction": 0.0056
+        }
+      ],
+      "rainfall": {
+        "total_in": 28.519,
+        "monthly_totals_in": {
+          "Mar": 3.506,
+          "Apr": 4.189,
+          "May": 2.855,
+          "Jun": 5.674,
+          "Jul": 5.083,
+          "Aug": 2.219,
+          "Sep": 1.719,
+          "Oct": 1.578,
+          "Nov": 1.697
+        },
+        "significant_event_count": 4,
+        "heavy_event_count": 1,
+        "low_14day_event_count": 2,
+        "longest_low_rain_days": 18,
+        "lowest_14day_total_in": 0.051,
+        "rainfall_note": "Measured rainfall conditions only; low-rainfall metrics are not a drought classification.",
+        "events": [
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2025-03-04",
+            "end_date": "2025-03-04",
+            "days": 1,
+            "measured_value": 1.1374,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2025-03-04 to 2025-03-04",
+            "detail": "peak 1.14 in on 2025-03-04; 1.14 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2025-04-02",
+            "end_date": "2025-04-02",
+            "days": 1,
+            "measured_value": 1.1264,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2025-04-02 to 2025-04-02",
+            "detail": "peak 1.13 in on 2025-04-02; 1.13 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2025-06-04",
+            "end_date": "2025-06-04",
+            "days": 1,
+            "measured_value": 2.1807,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2025-06-04 to 2025-06-04",
+            "detail": "peak 2.18 in on 2025-06-04; 2.18 in across the event"
+          },
+          {
+            "event_type": "significant_rainfall",
+            "start_date": "2025-10-18",
+            "end_date": "2025-10-18",
+            "days": 1,
+            "measured_value": 1.022,
+            "threshold": 1.0,
+            "unit": "in",
+            "label": "Significant rainfall 2025-10-18 to 2025-10-18",
+            "detail": "peak 1.02 in on 2025-10-18; 1.02 in across the event"
+          },
+          {
+            "event_type": "heavy_rainfall",
+            "start_date": "2025-06-04",
+            "end_date": "2025-06-04",
+            "days": 1,
+            "measured_value": 2.1807,
+            "threshold": 2.0,
+            "unit": "in",
+            "label": "Heavy rainfall 2025-06-04 to 2025-06-04",
+            "detail": "peak 2.18 in on 2025-06-04; 2.18 in across the event"
+          },
+          {
+            "event_type": "excessive_7day_rainfall",
+            "start_date": "2025-06-02",
+            "end_date": "2025-06-10",
+            "days": 9,
+            "measured_value": 3.0642,
+            "threshold": 3.0,
+            "unit": "in/7d",
+            "label": "7-day rainfall at or above 3.00 in",
+            "detail": "peak 7-day total 3.06 in ending 2025-06-09"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2025-08-20",
+            "end_date": "2025-09-02",
+            "days": 14,
+            "measured_value": 14.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 14 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.07 in"
+          },
+          {
+            "event_type": "low_rainfall",
+            "start_date": "2025-10-20",
+            "end_date": "2025-11-06",
+            "days": 18,
+            "measured_value": 18.0,
+            "threshold": 14.0,
+            "unit": "days",
+            "label": "Low rainfall for 18 days",
+            "detail": "daily rainfall stayed below 0.10 in; event total 0.06 in"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2025-08-19",
+            "end_date": "2025-09-02",
+            "days": 15,
+            "measured_value": 0.0744,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.07 in ending 2025-09-02"
+          },
+          {
+            "event_type": "low_14day_rainfall",
+            "start_date": "2025-10-19",
+            "end_date": "2025-11-07",
+            "days": 20,
+            "measured_value": 0.0512,
+            "threshold": 0.25,
+            "unit": "in/14d",
+            "label": "Rolling 14-day rainfall below 0.25 in",
+            "detail": "lowest 14-day total 0.05 in ending 2025-11-05"
+          }
+        ]
+      },
+      "temperature": {
+        "days_ge_90f": 29,
+        "days_ge_95f": 0,
+        "max_temp_f": 94.77,
+        "min_temp_f": 18.43,
+        "frost_days": 30,
+        "freeze_days": 22,
+        "frost_day_dates": [
+          "2025-03-01",
+          "2025-03-02",
+          "2025-03-03",
+          "2025-03-05",
+          "2025-03-06",
+          "2025-03-07",
+          "2025-03-08",
+          "2025-03-09",
+          "2025-03-10",
+          "2025-03-16",
+          "2025-03-17",
+          "2025-03-20",
+          "2025-03-21",
+          "2025-03-26",
+          "2025-03-31",
+          "2025-04-01",
+          "2025-04-07",
+          "2025-04-08",
+          "2025-04-09",
+          "2025-10-24",
+          "2025-11-09",
+          "2025-11-10",
+          "2025-11-11",
+          "2025-11-13",
+          "2025-11-17",
+          "2025-11-26",
+          "2025-11-27",
+          "2025-11-28",
+          "2025-11-29",
+          "2025-11-30"
+        ],
+        "freeze_day_dates": [
+          "2025-03-01",
+          "2025-03-02",
+          "2025-03-03",
+          "2025-03-06",
+          "2025-03-08",
+          "2025-03-09",
+          "2025-03-16",
+          "2025-03-17",
+          "2025-03-20",
+          "2025-03-21",
+          "2025-04-01",
+          "2025-04-07",
+          "2025-04-08",
+          "2025-11-09",
+          "2025-11-10",
+          "2025-11-11",
+          "2025-11-17",
+          "2025-11-26",
+          "2025-11-27",
+          "2025-11-28",
+          "2025-11-29",
+          "2025-11-30"
+        ],
+        "events": [
+          {
+            "event_type": "heat_wave",
+            "start_date": "2025-06-21",
+            "end_date": "2025-06-26",
+            "days": 6,
+            "measured_value": 91.976,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "6-day heat event at or above 90 F",
+            "detail": "peak maximum 92.0 F"
+          },
+          {
+            "event_type": "heat_wave",
+            "start_date": "2025-08-07",
+            "end_date": "2025-08-13",
+            "days": 7,
+            "measured_value": 94.064,
+            "threshold": 90.0,
+            "unit": "degF",
+            "label": "7-day heat event at or above 90 F",
+            "detail": "peak maximum 94.1 F"
+          },
+          {
+            "event_type": "first_fall_frost",
+            "start_date": "2025-10-24",
+            "end_date": "2025-10-24",
+            "days": 1,
+            "measured_value": 30.74,
+            "threshold": 32.0,
+            "unit": "degF",
+            "label": "First fall frost (min <= 32 F)",
+            "detail": "minimum 30.7 F"
+          },
+          {
+            "event_type": "first_fall_freeze",
+            "start_date": "2025-11-09",
+            "end_date": "2025-11-09",
+            "days": 1,
+            "measured_value": 25.448,
+            "threshold": 28.0,
+            "unit": "degF",
+            "label": "First fall freeze (min <= 28 F)",
+            "detail": "minimum 25.4 F"
+          }
+        ]
+      },
+      "ndvi_analysis": {
+        "peak_date": "2025-08-09",
+        "peak_value": 0.9305,
+        "events": [
+          {
+            "event_type": "rapid_canopy_development",
+            "start_date": "2025-06-10",
+            "end_date": "2025-08-09",
+            "days": 60,
+            "measured_value": 0.6396,
+            "threshold": 0.15,
+            "unit": "NDVI",
+            "label": "Rapid canopy development",
+            "detail": "change +0.64 over 60 days (+0.011/day)"
+          },
+          {
+            "event_type": "midseason_decline",
+            "start_date": "2025-08-09",
+            "end_date": "2025-09-11",
+            "days": 33,
+            "measured_value": -0.2445,
+            "threshold": -0.15,
+            "unit": "NDVI",
+            "label": "Unusual midseason NDVI decline",
+            "detail": "change -0.24 over 33 days (-0.007/day)"
+          },
+          {
+            "event_type": "late_season_decline",
+            "start_date": "2025-08-09",
+            "end_date": "2025-10-26",
+            "days": 78,
+            "measured_value": 0.7549,
+            "threshold": 0.25,
+            "unit": "NDVI",
+            "label": "Late-season NDVI decline",
+            "detail": "peak 0.93 to 0.18 over 78 days (-0.010/day)"
+          },
+          {
+            "event_type": "observation_gap",
+            "start_date": "2025-06-10",
+            "end_date": "2025-08-09",
+            "days": 60,
+            "measured_value": 60.0,
+            "threshold": 45.0,
+            "unit": "days",
+            "label": "60-day observation gap",
+            "detail": "no usable Sentinel observation in this interval"
+          }
+        ],
+        "steps": [
+          {
+            "start_date": "2025-03-10",
+            "end_date": "2025-04-24",
+            "days": 45,
+            "delta": -0.0084,
+            "rate_per_day": -0.00019
+          },
+          {
+            "start_date": "2025-04-24",
+            "end_date": "2025-05-09",
+            "days": 15,
+            "delta": 0.0377,
+            "rate_per_day": 0.00251
+          },
+          {
+            "start_date": "2025-05-09",
+            "end_date": "2025-06-10",
+            "days": 32,
+            "delta": 0.098,
+            "rate_per_day": 0.00306
+          },
+          {
+            "start_date": "2025-06-10",
+            "end_date": "2025-08-09",
+            "days": 60,
+            "delta": 0.6396,
+            "rate_per_day": 0.01066
+          },
+          {
+            "start_date": "2025-08-09",
+            "end_date": "2025-09-11",
+            "days": 33,
+            "delta": -0.2445,
+            "rate_per_day": -0.00741
+          },
+          {
+            "start_date": "2025-09-11",
+            "end_date": "2025-10-26",
+            "days": 45,
+            "delta": -0.5104,
+            "rate_per_day": -0.01134
+          },
+          {
+            "start_date": "2025-10-26",
+            "end_date": "2025-11-05",
+            "days": 10,
+            "delta": 0.0088,
+            "rate_per_day": 0.00088
+          }
+        ]
+      },
+      "warnings": [
+        "1 scene(s) dropped for low valid fraction"
+      ]
+    }
+  ]
+}

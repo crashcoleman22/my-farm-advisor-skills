@@ -58,7 +58,9 @@ season storyline across every available year.
 - Require 50 % valid field coverage by default (configurable) and report
   rejected observations and observation gaps.
 - Detect and export precipitation, temperature, and NDVI events; consolidate
-  overlapping events before shading or export.
+  overlapping events before shading or export. Distinguish significant (>= 1 in)
+  from heavy (>= 2 in) daily rainfall and keep consecutive-day and rolling
+  14-day low-rain metrics separate; neither is a confirmed drought call.
 - Generate 3–5 cautious storylines that separate measured conditions from
   potential implications.
 - Preserve the original `_red.tif`, `_nir.tif`, `_scl.tif`, and `_ndvi.tif`
