@@ -2,8 +2,9 @@
 """Render four-panel field-season storyline PNGs for one field-year set.
 
 Reads only runtime data-pipeline inputs, resolves the Sentinel-2 BOA offset per
-scene from the metadata sidecar, and writes one PNG per year plus a run
-manifest. Original rasters are never modified.
+scene from the metadata sidecar, detects agronomic events, generates cautious
+seasonal observations, and writes one PNG per year plus machine-readable
+manifests. Original rasters are never modified.
 
 Example::
 
@@ -27,10 +28,18 @@ SRC = Path(__file__).resolve().parent
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from storyline.crop_table import CropShare, dominant_crop  # noqa: E402
-from storyline.dashboard import render_storyline  # noqa: E402
+from storyline.crop_table import dominant_crop  # noqa: E402
+from storyline.dashboard import compute_shared_scales, render_storyline  # noqa: E402
+from storyline.events import (  # noqa: E402
+    PrecipitationThresholds,
+    TemperatureThresholds,
+    analyze_precipitation,
+    analyze_temperature,
+)
+from storyline.ndvi_analysis import NDVIThresholds, analyze_ndvi  # noqa: E402
 from storyline.ndvi_series import compute_field_ndvi_series  # noqa: E402
 from storyline.sentinel_metadata import SIDECAR_FILENAME, load_scene_metadata  # noqa: E402
+from storyline.storylines import build_storylines  # noqa: E402
 from storyline.weather import load_daily_weather, prepare_season  # noqa: E402
 
 DEFAULT_YEARS = (2021, 2022, 2023, 2024, 2025)
@@ -86,18 +95,18 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Output directory (default: shared/eda/field-season-storyline/<field>).",
     )
-    parser.add_argument(
-        "--scene-metadata",
-        type=Path,
-        default=None,
-        help="Scene metadata sidecar (default: <field>/satellite/sentinel/scene_metadata.json).",
-    )
+    parser.add_argument("--scene-metadata", type=Path, default=None)
     parser.add_argument(
         "--min-valid-fraction",
         type=float,
-        default=0.20,
-        help="Drop scenes below this inside-field valid fraction (default: 0.20).",
+        default=0.50,
+        help="Drop scenes below this inside-field valid fraction (default: 0.50).",
     )
+    parser.add_argument("--heavy-rain-in", type=float, default=1.0)
+    parser.add_argument("--excessive-7day-in", type=float, default=3.0)
+    parser.add_argument("--low-rain-day-in", type=float, default=0.10)
+    parser.add_argument("--min-low-rain-days", type=int, default=14)
+    parser.add_argument("--observation-gap-days", type=int, default=45)
     parser.add_argument("--dpi", type=int, default=160)
     return parser.parse_args()
 
@@ -115,13 +124,15 @@ def main() -> int:
         args.grower_slug, args.farm_slug, args.field_slug
     )
     tables_dir = paths.farm_tables_dir(args.grower_slug, args.farm_slug)
-    sidecar = args.scene_metadata or (field_dir / "satellite" / "sentinel" / SIDECAR_FILENAME)
-
+    sidecar = args.scene_metadata or (
+        field_dir / "satellite" / "sentinel" / SIDECAR_FILENAME
+    )
     if not sidecar.exists():
         raise SystemExit(
             f"Scene metadata sidecar not found: {sidecar}. Run harvest_scene_metadata.py first."
         )
 
+    years = sorted(set(int(year) for year in args.years))
     store = load_scene_metadata(sidecar)
     weather = load_daily_weather(weather_path)
     scenes, dropped = compute_field_ndvi_series(
@@ -129,19 +140,41 @@ def main() -> int:
         boundary_path,
         runtime["runtime_root"] / "data-pipeline",
         store,
-        years=args.years,
+        years=years,
         min_valid_fraction=args.min_valid_fraction,
     )
 
-    out_dir = args.out or (
-        paths.shared_eda_dir() / RUN_SLUG / args.field_slug
+    precip_thresholds = PrecipitationThresholds(
+        heavy_day_in=args.heavy_rain_in,
+        excessive_7day_in=args.excessive_7day_in,
+        low_rain_day_in=args.low_rain_day_in,
+        min_low_rain_days=args.min_low_rain_days,
     )
+    temp_thresholds = TemperatureThresholds()
+    ndvi_thresholds = NDVIThresholds(observation_gap_days=args.observation_gap_days)
+
+    seasons = {year: prepare_season(weather, year) for year in years}
+    scales = compute_shared_scales(seasons.values())
+
+    out_dir = args.out or (paths.shared_eda_dir() / RUN_SLUG / args.field_slug)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     results = []
-    for year in sorted(set(int(year) for year in args.years)):
+    for year in years:
         crop = dominant_crop(_crop_table_for_year(tables_dir, year), args.field_slug)
-        season = prepare_season(weather, year)
+        season = seasons[year]
+        precip = analyze_precipitation(season, precip_thresholds)
+        temp = analyze_temperature(season, temp_thresholds)
+        year_scenes = [scene for scene in scenes if scene.year == year]
+        ndvi = analyze_ndvi(year_scenes, ndvi_thresholds)
+        storylines = build_storylines(
+            year=year,
+            crop_label=crop.label,
+            scenes=year_scenes,
+            precip=precip,
+            temp=temp,
+            ndvi=ndvi,
+        )
         output_path = out_dir / f"{args.field_slug}_{year}.png"
         result = render_storyline(
             field_slug=args.field_slug,
@@ -150,29 +183,59 @@ def main() -> int:
             scenes=scenes,
             dropped=dropped,
             weather=season,
+            precip=precip,
+            temp=temp,
+            ndvi=ndvi,
+            storylines=storylines,
             output_path=output_path,
+            scales=scales,
             farm_label=f"{args.grower_slug} / {args.farm_slug}",
             dpi=args.dpi,
         )
         results.append(result.to_manifest())
         print(
-            f"{year}: {result.crop.label} | {len(result.scenes)} scenes | "
-            f"{len(result.dropped)} dropped | {output_path}"
+            f"{year}: {crop.label} | {len(result.scenes)} scenes | "
+            f"{len(result.dropped)} dropped | rain {precip.total_in:.1f} in | "
+            f"GDU {season.gdd_total_f:,.0f} | {output_path}"
         )
+        for scene in result.dropped:
+            print(f"   dropped {scene.scene_date}: {scene.reason}")
 
-    manifest = {
+    event_summary = {
         "field_slug": args.field_slug,
         "grower_slug": args.grower_slug,
         "farm_slug": args.farm_slug,
-        "years": sorted(int(year) for year in args.years),
+        "years": years,
         "season_window": "03-01 to 11-30",
+        "units": {
+            "precipitation": "in",
+            "temperature": "degF",
+            "gdu": "degF-day",
+            "ndvi": "unitless",
+        },
+        "thresholds": {
+            "min_valid_fraction": args.min_valid_fraction,
+            "heavy_rain_in": args.heavy_rain_in,
+            "excessive_7day_in": args.excessive_7day_in,
+            "low_rain_day_in": args.low_rain_day_in,
+            "min_low_rain_days": args.min_low_rain_days,
+            "heat_day_f": temp_thresholds.heat_day_f,
+            "extreme_heat_day_f": temp_thresholds.extreme_heat_day_f,
+            "heat_wave_min_days": temp_thresholds.heat_wave_min_days,
+            "frost_f": temp_thresholds.frost_f,
+            "freeze_f": temp_thresholds.freeze_f,
+            "observation_gap_days": args.observation_gap_days,
+        },
         "scene_metadata_source": str(sidecar),
         "retrieved_at": store.retrieved_at,
-        "min_valid_fraction": args.min_valid_fraction,
         "years_detail": results,
     }
+    event_path = out_dir / "event_summary.json"
+    event_path.write_text(json.dumps(event_summary, indent=2) + "\n", encoding="utf-8")
+
     manifest_path = out_dir / "storyline_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(event_summary, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {event_path}")
     print(f"Wrote {manifest_path}")
     return 0
 

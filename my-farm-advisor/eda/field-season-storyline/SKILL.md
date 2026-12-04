@@ -33,6 +33,10 @@ season storyline across every available year.
   conversion, tests, and a before/after validation command are in place.
 - **Phase 1B (dashboard renderer): complete.** `src/render_storyline.py`
   writes one four-panel PNG per field-year plus a run manifest.
+- **Phase 1C–1E (refinements): complete.** American units (in, °F, °F·day),
+  precipitation and temperature event detection, NDVI temporal analytics,
+  3–5 automated cautious storylines, event shading, a seasonal summary header,
+  and a machine-readable `event_summary.json`.
 
 ## Start here
 
@@ -46,9 +50,17 @@ season storyline across every available year.
 ## Core rules
 
 - Read inputs from `${DATA_PIPELINE_DATA_ROOT}/data-pipeline` only.
+- Report American agronomic units: inches, °F, and seasonal °F·day GDU (base
+  50 °F, cap 86 °F). Keep the metric equivalent and verify totals.
 - Use Sentinel-2 scenes only; do not mix Landsat composites into the NDVI panel.
 - Resolve the BOA offset per scene from `scene_metadata.json`; never infer it
   from the calendar year.
+- Require 50 % valid field coverage by default (configurable) and report
+  rejected observations and observation gaps.
+- Detect and export precipitation, temperature, and NDVI events; consolidate
+  overlapping events before shading or export.
+- Generate 3–5 cautious storylines that separate measured conditions from
+  potential implications.
 - Preserve the original `_red.tif`, `_nir.tif`, `_scl.tif`, and `_ndvi.tif`
   files. Recompute NDVI into a derived output instead.
 - Use annual CDL tables under the farm `derived/tables/` directory, not the

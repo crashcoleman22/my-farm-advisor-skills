@@ -2,19 +2,18 @@
 
 Panels, top to bottom, share one seasonal date axis:
 
-1. corrected Sentinel-2 NDVI per scene
-2. daily precipitation (mm)
-3. daily mean temperature with a min/max band and frost/heat markers
-4. cumulative growing degree days (base 10 C, 30 C cap, 10 C floor)
+1. corrected Sentinel-2 NDVI on actual observation dates
+2. daily precipitation (inches) with cumulative rainfall and monthly totals
+3. daily maximum and minimum temperature (Fahrenheit) with frost/heat markers
+4. seasonal cumulative growing degree units (Fahrenheit degree-days)
 
-One figure is produced per field-year. Generation is deterministic and offline
-once the runtime inputs and scene-metadata sidecar exist.
+Each figure carries a seasonal summary header and subtle shading for detected
+agronomic events. One figure is produced per field-year.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -25,16 +24,44 @@ import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from .crop_table import CropShare
-from .ndvi_series import DroppedScene, SceneNDVI
-from .weather import SeasonalWeather, frost_days, heat_days, season_bounds
+from .crop_table import CropShare  # noqa: E402
+from .events import (  # noqa: E402
+    PrecipitationAnalysis,
+    SeasonalEvent,
+    TemperatureAnalysis,
+)
+from .ndvi_analysis import NDVIAnalysis  # noqa: E402
+from .ndvi_series import DroppedScene, SceneNDVI  # noqa: E402
+from .weather import SeasonalWeather, season_bounds  # noqa: E402
 
 NDVI_COLOR = "#15803d"
 PRECIP_COLOR = "#2563eb"
-TEMP_COLOR = "#b91c1c"
-GDD_COLOR = "#7c3aed"
-FROST_COLOR = "#1d4ed8"
-HEAT_COLOR = "#dc2626"
+CUMULATIVE_COLOR = "#1e3a8a"
+TEMP_MAX_COLOR = "#b91c1c"
+TEMP_MIN_COLOR = "#1d4ed8"
+TEMP_MEAN_COLOR = "#6b7280"
+GDU_COLOR = "#7c3aed"
+HEAT_90_COLOR = "#f59e0b"
+HEAT_95_COLOR = "#dc2626"
+FROST_COLOR = "#0ea5e9"
+FREEZE_COLOR = "#312e81"
+SHADE_COLORS = {
+    "heavy_rainfall": "#2563eb",
+    "excessive_7day_rainfall": "#1e40af",
+    "low_rainfall": "#d97706",
+    "heat_wave": "#dc2626",
+}
+
+
+@dataclass(frozen=True)
+class SharedScales:
+    """Y-axis limits reused across all rendered years."""
+
+    precip_daily_max: float
+    precip_cumulative_max: float
+    temp_min: float
+    temp_max: float
+    gdu_max: float
 
 
 @dataclass
@@ -45,6 +72,11 @@ class StorylineResult:
     scenes: list[SceneNDVI]
     dropped: list[DroppedScene]
     weather: SeasonalWeather
+    precip: PrecipitationAnalysis
+    temp: TemperatureAnalysis
+    ndvi: NDVIAnalysis
+    storylines: list[str]
+    summary: dict
     output_path: Path
     warnings: list[str] = field(default_factory=list)
 
@@ -58,6 +90,8 @@ class StorylineResult:
                 "label": self.crop.label,
             },
             "output_png": str(self.output_path),
+            "seasonal_summary": self.summary,
+            "storylines": list(self.storylines),
             "scene_count": len(self.scenes),
             "dropped_scene_count": len(self.dropped),
             "scenes": [
@@ -82,143 +116,273 @@ class StorylineResult:
                 }
                 for scene in self.dropped
             ],
-            "weather": {
-                "gdd_total": round(self.weather.gdd_total, 1),
-                "precip_total_mm": round(self.weather.precip_total_mm, 1),
-            },
+            "rainfall": self.precip.to_dict(),
+            "temperature": self.temp.to_dict(),
+            "ndvi_analysis": self.ndvi.to_dict(),
             "warnings": self.warnings,
         }
 
 
-def _season_ndvi(scenes: Iterable[SceneNDVI], year: int) -> list[SceneNDVI]:
-    return sorted(
-        (scene for scene in scenes if scene.year == year),
-        key=lambda scene: scene.scene_date,
+def compute_shared_scales(seasons: Iterable[SeasonalWeather]) -> SharedScales:
+    """Compute common y-limits from every season being rendered."""
+
+    frames = [season.frame for season in seasons if not season.frame.empty]
+    if not frames:
+        return SharedScales(1.0, 1.0, 20.0, 100.0, 1.0)
+    daily = max(float(frame["precip_in"].max()) for frame in frames)
+    cumulative = max(float(frame["precip_in"].sum()) for frame in frames)
+    temp_min = min(float(frame["temp_min_f"].min()) for frame in frames)
+    temp_max = max(float(frame["temp_max_f"].max()) for frame in frames)
+    gdu = max(float(frame["gdu_f_cumulative"].iloc[-1]) for frame in frames)
+    return SharedScales(
+        precip_daily_max=max(daily * 1.15, 0.5),
+        precip_cumulative_max=max(cumulative * 1.05, 1.0),
+        temp_min=temp_min - 5.0,
+        temp_max=temp_max + 5.0,
+        gdu_max=max(gdu * 1.05, 100.0),
     )
 
 
-def _panel_ndvi(ax, scenes: list[SceneNDVI]) -> None:
+def _parse(value: str) -> np.datetime64:
+    return np.datetime64(value)
+
+
+def _panel_ndvi(
+    ax, scenes: list[SceneNDVI], ndvi: NDVIAnalysis, dropped_count: int = 0
+) -> None:
     if scenes:
-        dates = [np.datetime64(scene.scene_date) for scene in scenes]
+        dates = [_parse(scene.scene_date) for scene in scenes]
         values = [scene.mean_ndvi for scene in scenes]
-        ax.plot(dates, values, color=NDVI_COLOR, lw=1.2, alpha=0.45)
+        ax.plot(dates, values, color=NDVI_COLOR, lw=1.1, alpha=0.45)
         ax.scatter(
             dates,
             values,
-            s=34,
+            s=32,
             color=NDVI_COLOR,
             edgecolor="white",
             linewidth=0.6,
             zorder=3,
         )
-        for scene in scenes:
-            ax.annotate(
-                f"{scene.mean_ndvi:.2f}",
-                (np.datetime64(scene.scene_date), scene.mean_ndvi),
-                textcoords="offset points",
-                xytext=(0, 7),
-                ha="center",
-                fontsize=6.5,
-                color=NDVI_COLOR,
+        if ndvi.peak_date is not None and ndvi.peak_value is not None:
+            ax.scatter(
+                [_parse(ndvi.peak_date)],
+                [ndvi.peak_value],
+                marker="*",
+                s=160,
+                color="#facc15",
+                edgecolor="#713f12",
+                linewidth=0.6,
+                zorder=4,
             )
+            ax.annotate(
+                f"peak {ndvi.peak_value:.2f}\n{_label_date(ndvi.peak_date)}",
+                (_parse(ndvi.peak_date), ndvi.peak_value),
+                textcoords="offset points",
+                xytext=(8, -2),
+                fontsize=7,
+                color="#713f12",
+            )
+        note = f"{len(scenes)} usable observation(s)"
+        if dropped_count:
+            note += f" | {dropped_count} rejected"
+        if ndvi.observation_gaps:
+            note += f" | {len(ndvi.observation_gaps)} gap(s)"
+        ax.text(
+            0.01,
+            0.04,
+            note,
+            transform=ax.transAxes,
+            fontsize=6.5,
+            color="#4b5563",
+            va="bottom",
+        )
     ax.set_ylim(-0.1, 1.0)
     ax.set_ylabel("NDVI")
     ax.grid(axis="y", color="#e5e7eb", lw=0.6)
     ax.set_title("Sentinel-2 NDVI (metadata-corrected)", loc="left", fontsize=10)
 
 
-def _panel_precip(ax, season: SeasonalWeather) -> None:
+def _panel_precip(
+    ax, season: SeasonalWeather, precip: PrecipitationAnalysis, scales: SharedScales
+) -> None:
     frame = season.frame
+    cumulative_axis = None
     if not frame.empty:
         ax.bar(
             frame["date"],
-            frame["PRECTOTCORR"],
+            frame["precip_in"],
             width=1.0,
             color=PRECIP_COLOR,
-            alpha=0.75,
+            alpha=0.7,
             linewidth=0,
+            label="daily",
         )
-        total = season.precip_total_mm
-        ax.text(
-            0.99,
-            0.92,
-            f"season total {total:.0f} mm",
-            transform=ax.transAxes,
-            ha="right",
-            va="top",
-            fontsize=8,
-            color=PRECIP_COLOR,
+        cumulative_axis = ax.twinx()
+        cumulative_axis.plot(
+            frame["date"],
+            frame["precip_in"].cumsum(),
+            color=CUMULATIVE_COLOR,
+            lw=1.3,
+            label="cumulative",
         )
-    ax.set_ylabel("Precip (mm/day)")
+        cumulative_axis.set_ylim(0, scales.precip_cumulative_max)
+        cumulative_axis.set_ylabel("Cumulative (in)", fontsize=8, color=CUMULATIVE_COLOR)
+        cumulative_axis.tick_params(axis="y", labelsize=7, colors=CUMULATIVE_COLOR)
+
+        months = frame.groupby(frame["date"].dt.month)["precip_in"].sum()
+        for month, total in months.items():
+            center = frame.loc[frame["date"].dt.month == month, "date"]
+            if center.empty:
+                continue
+            mid = center.iloc[0] + (center.iloc[-1] - center.iloc[0]) / 2
+            ax.text(
+                mid,
+                scales.precip_daily_max * 0.93,
+                f"{total:.1f}\"",
+                ha="center",
+                va="top",
+                fontsize=6,
+                color=CUMULATIVE_COLOR,
+            )
+    ax.set_ylim(0, scales.precip_daily_max)
+    ax.set_ylabel("Precip (in/day)")
     ax.grid(axis="y", color="#e5e7eb", lw=0.6)
-    ax.set_title("Daily precipitation", loc="left", fontsize=10)
+    ax.set_title("Precipitation: daily bars, monthly totals, cumulative", loc="left", fontsize=10)
 
 
-def _panel_temperature(ax, season: SeasonalWeather) -> None:
+def _panel_temperature(
+    ax, season: SeasonalWeather, temp: TemperatureAnalysis, scales: SharedScales
+) -> None:
     frame = season.frame
     if not frame.empty:
         ax.fill_between(
             frame["date"],
-            frame["T2M_MIN"],
-            frame["T2M_MAX"],
-            color=TEMP_COLOR,
-            alpha=0.15,
+            frame["temp_min_f"],
+            frame["temp_max_f"],
+            color=TEMP_MAX_COLOR,
+            alpha=0.08,
             linewidth=0,
-            label="min-max range",
         )
-        ax.plot(frame["date"], frame["T2M"], color=TEMP_COLOR, lw=1.0, label="mean")
-        frost = frost_days(season)
+        ax.plot(
+            frame["date"], frame["temp_max_f"], color=TEMP_MAX_COLOR, lw=0.9, label="max"
+        )
+        ax.plot(
+            frame["date"], frame["temp_min_f"], color=TEMP_MIN_COLOR, lw=0.9, label="min"
+        )
+        ax.plot(
+            frame["date"],
+            frame["temp_mean_f"],
+            color=TEMP_MEAN_COLOR,
+            lw=0.7,
+            alpha=0.8,
+            label="mean",
+        )
+        hot90 = frame[frame["temp_max_f"] >= 90.0]
+        hot95 = frame[frame["temp_max_f"] >= 95.0]
+        frost = frame[frame["temp_min_f"] <= 32.0]
+        freeze = frame[frame["temp_min_f"] <= 28.0]
+        if not hot90.empty:
+            ax.scatter(hot90["date"], hot90["temp_max_f"], s=12, color=HEAT_90_COLOR, zorder=3, label="max >= 90 F")
+        if not hot95.empty:
+            ax.scatter(hot95["date"], hot95["temp_max_f"], s=16, color=HEAT_95_COLOR, zorder=3, label="max >= 95 F")
         if not frost.empty:
-            ax.scatter(
-                frost["date"],
-                frost["T2M_MIN"],
-                s=10,
-                color=FROST_COLOR,
-                zorder=3,
-                label="frost (min <= 0 C)",
-            )
-        heat = heat_days(season)
-        if not heat.empty:
-            ax.scatter(
-                heat["date"],
-                heat["T2M_MAX"],
-                s=12,
-                color=HEAT_COLOR,
-                zorder=3,
-                label="heat (max >= 35 C)",
-            )
-        ax.axhline(0.0, color="#6b7280", lw=0.7, ls=":")
-    ax.set_ylabel("Temp (C)")
+            ax.scatter(frost["date"], frost["temp_min_f"], s=8, color=FROST_COLOR, zorder=3, label="min <= 32 F")
+        if not freeze.empty:
+            ax.scatter(freeze["date"], freeze["temp_min_f"], s=12, color=FREEZE_COLOR, zorder=3, label="min <= 28 F")
+        ax.axhline(32.0, color=FROST_COLOR, lw=0.6, ls=":")
+        ax.axhline(90.0, color=HEAT_90_COLOR, lw=0.6, ls=":")
+    ax.set_ylim(scales.temp_min, scales.temp_max)
+    ax.set_ylabel("Temp (F)")
     ax.grid(axis="y", color="#e5e7eb", lw=0.6)
-    ax.set_title("Temperature and extremes", loc="left", fontsize=10)
-    ax.legend(loc="upper left", fontsize=7, frameon=False, ncol=2)
+    ax.set_title("Daily maximum and minimum temperature", loc="left", fontsize=10)
+    ax.legend(loc="upper left", fontsize=6.2, frameon=False, ncol=3)
 
 
-def _panel_gdd(ax, season: SeasonalWeather) -> None:
+def _panel_gdu(ax, season: SeasonalWeather, scales: SharedScales) -> None:
     frame = season.frame
     if not frame.empty:
         ax.fill_between(
             frame["date"],
             0,
-            frame["gdd_cumulative"],
-            color=GDD_COLOR,
-            alpha=0.15,
+            frame["gdu_f_cumulative"],
+            color=GDU_COLOR,
+            alpha=0.14,
             linewidth=0,
         )
-        ax.plot(frame["date"], frame["gdd_cumulative"], color=GDD_COLOR, lw=1.6)
+        ax.plot(frame["date"], frame["gdu_f_cumulative"], color=GDU_COLOR, lw=1.6)
         ax.text(
             0.99,
             0.08,
-            f"season total {season.gdd_total:.0f} GDD",
+            f"season total {season.gdd_total_f:,.0f} GDU",
             transform=ax.transAxes,
             ha="right",
             va="bottom",
             fontsize=8,
-            color=GDD_COLOR,
+            color=GDU_COLOR,
         )
-    ax.set_ylabel("Cumulative GDD")
+    ax.set_ylim(0, scales.gdu_max)
+    ax.set_ylabel("Seasonal GDU (\u00b0F\u00b7day)")
     ax.grid(axis="y", color="#e5e7eb", lw=0.6)
-    ax.set_title("Growing degree days (base 10 C, cap 30 C)", loc="left", fontsize=10)
+    ax.set_title(
+        "Seasonal growing degree units (base 50 F, cap 86 F; accumulated from 1 Mar)",
+        loc="left",
+        fontsize=10,
+    )
+
+
+def _label_date(value: str) -> str:
+    return np.datetime64(value).astype("datetime64[D]").astype(object).strftime("%b %d")
+
+
+def _select_shading_events(
+    precip: PrecipitationAnalysis, temp: TemperatureAnalysis
+) -> list[SeasonalEvent]:
+    """Pick consolidated events to shade, limiting clutter."""
+
+    candidates: list[SeasonalEvent] = []
+    candidates.extend(
+        sorted(precip.heavy_events, key=lambda event: event.measured_value, reverse=True)[:3]
+    )
+    candidates.extend(
+        sorted(
+            precip.excessive_7day_events,
+            key=lambda event: event.measured_value,
+            reverse=True,
+        )[:2]
+    )
+    candidates.extend(
+        sorted(precip.low_rain_events, key=lambda event: event.days, reverse=True)[:2]
+    )
+    candidates.extend(
+        sorted(temp.heat_waves, key=lambda event: event.days, reverse=True)[:3]
+    )
+    return candidates
+
+
+def _shade_events(axes, events: list[SeasonalEvent]) -> None:
+    for event in events:
+        color = SHADE_COLORS.get(event.event_type, "#9ca3af")
+        start = _parse(event.start_date)
+        end = _parse(event.end_date)
+        if start == end:
+            end = start + np.timedelta64(1, "D")
+        for ax in axes:
+            ax.axvspan(start, end, color=color, alpha=0.08, linewidth=0, zorder=0)
+
+
+def _summary_text(summary: dict) -> str:
+    freeze_raw = summary.get("first_fall_freeze")
+    freeze = _label_date(freeze_raw) if freeze_raw else "not observed"
+    peak_raw = summary.get("peak_ndvi_date")
+    peak_date = _label_date(peak_raw) if peak_raw and peak_raw != "n/a" else "n/a"
+    return (
+        f"Rainfall {summary['total_rainfall_in']:.1f} in  |  "
+        f"Seasonal GDU {summary['total_gdu_f']:,.0f}  |  "
+        f"Peak NDVI {summary['peak_ndvi']:.2f} ({peak_date})  |  "
+        f"Days >= 90 F {summary['days_ge_90f']}  |  "
+        f"Longest low-rain {summary['longest_low_rain_days']} d  |  "
+        f"First fall freeze {freeze}"
+    )
 
 
 def render_storyline(
@@ -229,13 +393,21 @@ def render_storyline(
     scenes: Iterable[SceneNDVI],
     dropped: Iterable[DroppedScene],
     weather: SeasonalWeather,
+    precip: PrecipitationAnalysis,
+    temp: TemperatureAnalysis,
+    ndvi: NDVIAnalysis,
+    storylines: list[str],
     output_path: Path,
+    scales: Optional[SharedScales] = None,
     farm_label: Optional[str] = None,
     dpi: int = 160,
 ) -> StorylineResult:
     """Render one field-year four-panel storyline PNG."""
 
-    year_scenes = _season_ndvi(scenes, year)
+    year_scenes = sorted(
+        (scene for scene in scenes if scene.year == year),
+        key=lambda scene: scene.scene_date,
+    )
     year_dropped = [scene for scene in dropped if scene.year == year]
     warnings: list[str] = []
     if not year_scenes:
@@ -245,17 +417,42 @@ def render_storyline(
             f"{len(year_dropped)} scene(s) dropped for low valid fraction"
         )
 
-    fig, axes = plt.subplots(
+    scales = scales or compute_shared_scales([weather])
+    summary = {
+        "total_rainfall_in": round(precip.total_in, 2),
+        "total_gdu_f": round(weather.gdd_total_f, 1),
+        "peak_ndvi": round(ndvi.peak_value, 3) if ndvi.peak_value is not None else 0.0,
+        "peak_ndvi_date": ndvi.peak_date or "n/a",
+        "days_ge_90f": temp.days_ge_90f,
+        "longest_low_rain_days": precip.longest_low_rain_days,
+        "first_fall_freeze": (
+            temp.first_fall_freeze.start_date if temp.first_fall_freeze else None
+        ),
+    }
+
+    fig = plt.figure(figsize=(11.0, 14.5))
+    grid = fig.add_gridspec(
         4,
         1,
-        figsize=(10.5, 11.5),
-        sharex=True,
-        gridspec_kw={"height_ratios": [2.2, 1.0, 1.25, 1.25]},
+        height_ratios=[2.2, 1.6, 1.5, 1.3],
+        hspace=0.30,
+        left=0.09,
+        right=0.90,
+        top=0.80,
+        bottom=0.05,
     )
-    _panel_ndvi(axes[0], year_scenes)
-    _panel_precip(axes[1], weather)
-    _panel_temperature(axes[2], weather)
-    _panel_gdd(axes[3], weather)
+    axes = [fig.add_subplot(grid[0])]
+    for row in range(1, 4):
+        axes.append(fig.add_subplot(grid[row], sharex=axes[0]))
+    for ax in axes[:-1]:
+        ax.tick_params(labelbottom=False)
+
+    _panel_ndvi(axes[0], year_scenes, ndvi, dropped_count=len(year_dropped))
+    _panel_precip(axes[1], weather, precip, scales)
+    _panel_temperature(axes[2], weather, temp, scales)
+    _panel_gdu(axes[3], weather, scales)
+
+    _shade_events(axes, _select_shading_events(precip, temp))
 
     start, end = season_bounds(year)
     axes[-1].set_xlim(start, end)
@@ -263,18 +460,39 @@ def render_storyline(
     axes[-1].xaxis.set_major_formatter(mdates.DateFormatter("%b"))
     axes[-1].set_xlabel("Season (1 Mar - 30 Nov)")
 
-    subtitle_parts = [f"{field_slug} \u2014 {year} \u2014 {crop.label}"]
-    if farm_label:
-        subtitle_parts.append(farm_label)
-    fig.suptitle("\n".join(subtitle_parts), fontsize=13, fontweight="bold")
     fig.text(
-        0.01,
-        0.005,
-        "NDVI uses per-scene processing-baseline metadata; sources are cloud-masked.",
-        fontsize=7,
-        color="#4b5563",
+        0.5,
+        0.985,
+        f"{field_slug} \u2014 {year} \u2014 {crop.label}",
+        ha="center",
+        va="top",
+        fontsize=13,
+        fontweight="bold",
     )
-    fig.tight_layout(rect=(0, 0.02, 1, 0.96))
+    if farm_label:
+        fig.text(0.5, 0.965, farm_label, ha="center", va="top", fontsize=8.5, color="#4b5563")
+    fig.text(
+        0.5,
+        0.938,
+        _summary_text(summary),
+        ha="center",
+        va="top",
+        fontsize=8.2,
+        bbox=dict(boxstyle="round,pad=0.4", facecolor="#f9fafb", edgecolor="#d1d5db"),
+    )
+
+    storyline_text = "\n".join(f"\u2022 {line}" for line in storylines)
+    if storyline_text:
+        fig.text(
+            0.09,
+            0.905,
+            storyline_text,
+            ha="left",
+            va="top",
+            fontsize=7.3,
+            color="#1f2937",
+            linespacing=1.3,
+        )
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -288,6 +506,11 @@ def render_storyline(
         scenes=year_scenes,
         dropped=year_dropped,
         weather=weather,
+        precip=precip,
+        temp=temp,
+        ndvi=ndvi,
+        storylines=storylines,
+        summary=summary,
         output_path=output_path,
         warnings=warnings,
     )

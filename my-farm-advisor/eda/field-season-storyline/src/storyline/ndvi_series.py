@@ -27,7 +27,7 @@ from .sentinel_metadata import SceneMetadataStore, sidecar_path_for_field
 from .sentinel_ndvi import compute_ndvi
 
 SENTINEL_CLOUD_CLASSES = (3, 8, 9, 10, 11)
-DEFAULT_MIN_VALID_FRACTION = 0.20
+DEFAULT_MIN_VALID_FRACTION = 0.50
 
 
 @dataclass(frozen=True)

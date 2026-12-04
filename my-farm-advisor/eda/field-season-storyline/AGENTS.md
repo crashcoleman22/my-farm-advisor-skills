@@ -3,8 +3,8 @@
 ## Purpose
 
 This folder owns the field-season storyline workflow: one field, all available
-years, four panels (Sentinel NDVI, daily precipitation, temperature/extremes,
-cumulative GDD) on a shared seasonal axis.
+years, four panels (Sentinel NDVI, daily/cumulative/monthly precipitation,
+temperature with extremes, seasonal GDU) on a shared seasonal axis.
 
 ## Safe edit scope
 
@@ -34,8 +34,21 @@ workflows, the shared data-pipeline, or root policy from this subskill.
 - Preserve `_red.tif`, `_nir.tif`, `_scl.tif`, and legacy `_ndvi.tif` files.
 - Use Sentinel scenes only. Do not mix the Landsat+Sentinel composites into the
   NDVI panel.
-- Apply the scene valid-fraction filter (default 0.20) and report dropped
-  scenes.
+- Apply the scene valid-fraction filter (default 0.50, configurable) and report
+  rejected observations and observation gaps.
+- Measure NDVI change using actual observation dates and elapsed days; never
+  imply a stress cause from sparse imagery.
+
+## Unit and event rules
+
+- Report precipitation in inches (`mm / 25.4`), temperature in °F
+  (`C * 9/5 + 32`), and GDU in °F·day.
+- Use the modified corn 50 °F base, 86 °F cap, and 50 °F floor. The result must
+  equal the metric base 10 °C / cap 30 °C / floor 10 °C GDD × 1.8.
+- Label GDU accumulation as seasonal (from 1 March), not planting-date based.
+- Consolidate overlapping rainfall/heat events before shading or export.
+- Export dates, event types, measured values, thresholds, and units in
+  `event_summary.json`.
 
 ## Crop rules
 

@@ -1,18 +1,16 @@
-"""Seasonal weather preparation and growing-degree-day accumulation.
+"""Seasonal weather preparation in American agronomic units.
 
-The storyline panels share one seasonal window per field-year. Weather comes
-from the runtime NASA POWER daily CSV:
+The runtime NASA POWER daily CSV is metric. This module converts it to the
+storyline's reporting units (Fahrenheit, inches) and computes seasonal
+Fahrenheit growing degree units (GDU) from 1 March.
 
-    <field>/weather/daily_weather.csv
+GDU uses the modified corn standard, base 50 F and cap 86 F, with a 50 F lower
+floor::
 
-GDD uses the corn/soybean standard base 10 C with a 30 C upper cap and a 10 C
-lower floor::
+    gdu = max(((min(T2M_MAX_F, 86) + max(T2M_MIN_F, 50)) / 2) - 50, 0)
 
-    gdd = max(((min(T2M_MAX, 30) + max(T2M_MIN, 10)) / 2) - 10, 0)
-
-That differs slightly from the legacy mean-method helper (which uses
-``(T2M_MAX + T2M_MIN) / 2`` without a cap) and is the documented storyline
-default.
+That is the exact Fahrenheit-equivalent of the metric base 10 C / cap 30 C /
+floor 10 C calculation.
 """
 
 from __future__ import annotations
@@ -23,15 +21,32 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-GDD_BASE_C = 10.0
-GDD_CAP_C = 30.0
-GDD_FLOOR_C = 10.0
+from .units import (
+    GDD_BASE_F,
+    GDD_CAP_F,
+    GDD_FLOOR_F,
+    c_to_f,
+    daily_gdd_fahrenheit,
+    mm_to_inches,
+)
+
 SEASON_START_MONTH = 3
 SEASON_START_DAY = 1
 SEASON_END_MONTH = 11
 SEASON_END_DAY = 30
 
 WEATHER_COLUMNS = ("T2M", "T2M_MAX", "T2M_MIN", "PRECTOTCORR")
+MONTH_LABELS = {
+    3: "Mar",
+    4: "Apr",
+    5: "May",
+    6: "Jun",
+    7: "Jul",
+    8: "Aug",
+    9: "Sep",
+    10: "Oct",
+    11: "Nov",
+}
 
 
 @dataclass(frozen=True)
@@ -42,16 +57,25 @@ class SeasonalWeather:
     frame: pd.DataFrame
 
     @property
-    def gdd_total(self) -> float:
+    def gdd_total_f(self) -> float:
         if self.frame.empty:
             return 0.0
-        return float(self.frame["gdd_cumulative"].iloc[-1])
+        return float(self.frame["gdu_f_cumulative"].iloc[-1])
 
     @property
-    def precip_total_mm(self) -> float:
+    def precip_total_in(self) -> float:
         if self.frame.empty:
             return 0.0
-        return float(self.frame["PRECTOTCORR"].sum())
+        return float(self.frame["precip_in"].sum())
+
+    def monthly_precip_in(self) -> dict[str, float]:
+        if self.frame.empty:
+            return {}
+        grouped = self.frame.groupby(self.frame["date"].dt.month)["precip_in"].sum()
+        return {
+            MONTH_LABELS.get(int(month), str(month)): float(value)
+            for month, value in grouped.items()
+        }
 
 
 def season_bounds(year: int) -> tuple[pd.Timestamp, pd.Timestamp]:
@@ -80,11 +104,11 @@ def daily_gdd(
     tmax: np.ndarray,
     tmin: np.ndarray,
     *,
-    base_c: float = GDD_BASE_C,
-    cap_c: float = GDD_CAP_C,
-    floor_c: float = GDD_FLOOR_C,
+    base_c: float = 10.0,
+    cap_c: float = 30.0,
+    floor_c: float = 10.0,
 ) -> np.ndarray:
-    """Compute daily GDD with an upper cap and lower floor."""
+    """Legacy metric GDD helper, retained for equivalence checks."""
 
     tmax = np.asarray(tmax, dtype="float64")
     tmin = np.asarray(tmin, dtype="float64")
@@ -94,27 +118,39 @@ def daily_gdd(
 
 
 def prepare_season(weather: pd.DataFrame, year: int) -> SeasonalWeather:
-    """Slice a year to the shared seasonal window and add daily/cumulative GDD."""
+    """Slice a year to the shared window and add Fahrenheit/inch/GDU columns."""
 
     start, end = season_bounds(year)
     frame = weather[(weather["date"] >= start) & (weather["date"] <= end)].copy()
     frame = frame.sort_values("date").reset_index(drop=True)
     if frame.empty:
         return SeasonalWeather(year=year, frame=frame)
-    frame["gdd"] = daily_gdd(frame["T2M_MAX"], frame["T2M_MIN"])
-    frame["gdd_cumulative"] = frame["gdd"].cumsum()
+    frame["temp_mean_f"] = c_to_f(frame["T2M"])
+    frame["temp_max_f"] = c_to_f(frame["T2M_MAX"])
+    frame["temp_min_f"] = c_to_f(frame["T2M_MIN"])
+    frame["precip_in"] = mm_to_inches(frame["PRECTOTCORR"])
+    frame["gdu_f"] = daily_gdd_fahrenheit(frame["temp_max_f"], frame["temp_min_f"])
+    frame["gdu_f_cumulative"] = frame["gdu_f"].cumsum()
     return SeasonalWeather(year=year, frame=frame)
 
 
-def frost_days(season: SeasonalWeather) -> pd.DataFrame:
-    """Days whose minimum temperature is at or below 0 C."""
+def frost_days(season: SeasonalWeather, threshold_f: float = 32.0) -> pd.DataFrame:
+    """Days whose minimum temperature is at or below ``threshold_f``."""
 
     frame = season.frame
-    return frame[frame["T2M_MIN"] <= 0.0]
+    return frame[frame["temp_min_f"] <= threshold_f]
 
 
-def heat_days(season: SeasonalWeather, threshold_c: float = 35.0) -> pd.DataFrame:
-    """Days whose maximum temperature reaches ``threshold_c``."""
+def freeze_days(season: SeasonalWeather, threshold_f: float = 28.0) -> pd.DataFrame:
+    """Days whose minimum temperature is at or below ``threshold_f``."""
 
     frame = season.frame
-    return frame[frame["T2M_MAX"] >= threshold_c]
+    return frame[frame["temp_min_f"] <= threshold_f]
+
+
+def heat_days_90(season: SeasonalWeather) -> pd.DataFrame:
+    return season.frame[season.frame["temp_max_f"] >= 90.0]
+
+
+def heat_days_95(season: SeasonalWeather) -> pd.DataFrame:
+    return season.frame[season.frame["temp_max_f"] >= 95.0]

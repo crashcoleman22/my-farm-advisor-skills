@@ -2,13 +2,13 @@
 
 Static, four-panel field-season dashboards for one field across 2021–2025:
 
-1. Sentinel-2 NDVI
-2. Daily precipitation
-3. Temperature (mean, minimum, maximum)
-4. Cumulative growing degree days
+1. Sentinel-2 NDVI on actual observation dates
+2. Daily, cumulative, and monthly precipitation (inches)
+3. Daily maximum and minimum temperature (°F) with frost and heat events
+4. Seasonal cumulative growing degree units (°F·day)
 
-All four panels share one seasonal date axis and the workflow emits one image
-per field-year.
+All four panels share one March 1–November 30 date axis and the workflow emits
+one image per field-year with a seasonal summary header and subtle event shading.
 
 ## Assignment context
 
@@ -58,7 +58,7 @@ python src/validate_ndvi.py \
   --farm-slug illinois-demo-farm \
   --field-slug osm-1499460313
 
-# 3. Render four-panel PNGs for 2021-2025 plus a run manifest.
+# 3. Render four-panel PNGs for 2021-2025 plus event summaries.
 python src/render_storyline.py \
   --grower-slug illinois-grower \
   --farm-slug illinois-demo-farm \
@@ -71,8 +71,24 @@ python -m unittest discover -s src/tests
 
 The validation CSV is written under
 `${DATA_PIPELINE_DATA_ROOT}/data-pipeline/shared/eda/field-season-storyline/`.
-The PNGs and `storyline_manifest.json` are written to
+The PNGs, `event_summary.json`, and `storyline_manifest.json` are written to
 `.../field-season-storyline/<field_slug>/`.
+
+## Analysis highlights
+
+- **Units:** precipitation in inches, temperature in °F, seasonal GDU in
+  °F·day (base 50 °F, cap 86 °F). Verified `GDU_F = GDD_C × 1.8` and
+  `in = mm ÷ 25.4` against the source weather CSV.
+- **Precipitation events:** heavy day (>= 1.00 in), excessive 7-day
+  (>= 3.00 in), extended low rainfall (>= 14 days < 0.10 in/day), consolidated
+  to avoid clutter.
+- **Temperature events:** days >= 90/95 °F, extended heat (>= 3 days
+  >= 90 °F), frost (<= 32 °F), freeze (<= 28 °F), first fall frost/freeze.
+- **NDVI analytics:** 50 % default valid coverage, peak, rapid canopy
+  development, midseason and late-season declines, elapsed-day rates,
+  observation gaps, and rejected observations.
+- **Storylines:** 3–5 cautious, evidence-based observations per year with
+  temporal associations labeled as such rather than causal claims.
 
 ## Layout
 
@@ -92,17 +108,25 @@ field-season-storyline/
     ├── storyline/
     │   ├── sentinel_ndvi.py
     │   ├── sentinel_metadata.py
+    │   ├── units.py
     │   ├── ndvi_series.py
+    │   ├── ndvi_analysis.py
+    │   ├── events.py
     │   ├── weather.py
     │   ├── crop_table.py
+    │   ├── storylines.py
     │   └── dashboard.py
     └── tests/
         ├── test_sentinel_ndvi.py
-        └── test_storyline.py
+        ├── test_storyline.py
+        ├── test_events.py
+        └── test_ndvi_analysis.py
 ```
 
 ## Status
 
-Phase 1A (NDVI validation) and Phase 1B (four-panel renderer) are complete.
-The renderer emits `osm-1499460313_2021.png` through `_2025.png` plus
+Phase 1A (NDVI validation), Phase 1B (four-panel renderer), and Phase 1C–1E
+(American units, event detection, NDVI analytics, automated storylines, and
+machine-readable summaries) are complete. The renderer emits
+`osm-1499460313_2021.png` through `_2025.png`, `event_summary.json`, and
 `storyline_manifest.json` under the runtime `shared/eda` output directory.

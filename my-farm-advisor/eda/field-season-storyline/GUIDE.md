@@ -113,38 +113,113 @@ peak (~0.90). That cross-year agreement is the acceptance check.
 
 ### Scene filtering
 
-Drop scenes with fewer than 20 % valid inside-field pixels after cloud masking.
-For `osm-1499460313`, the 2025-07-08 scene has only 0.87 % valid pixels and is
-dropped. Report dropped scenes in the run summary.
+Drop scenes with fewer than **50 %** valid inside-field pixels after cloud
+masking (configurable with `--min-valid-fraction`). For `osm-1499460313`, the
+2025-07-08 scene has only 0.87 % valid pixels and is dropped. Report rejected
+observations and observation gaps in the run summary and event summary.
+
+## American agronomic units
+
+The runtime weather product is metric. The storyline reports American units and
+keeps the conversion explicit:
+
+| Quantity | Source | Reporting unit | Conversion |
+|---|---|---|---|
+| Precipitation | mm | inches | `in = mm / 25.4` |
+| Temperature | °C | °F | `F = C * 9/5 + 32` |
+| Growing degree units | — | °F·day | modified corn 50 °F base, 86 °F cap, 50 °F floor |
+
+The Fahrenheit GDU calculation is:
+
+```
+GDU = max(((min(T2M_MAX_F, 86) + max(T2M_MIN_F, 50)) / 2) - 50, 0)
+```
+
+This is the exact equivalent of the metric base 10 °C / cap 30 °C / floor 10 °C
+calculation (`GDU_F = GDD_C * 1.8`). The chart title and y-axis explicitly label
+the accumulation as **seasonal** (from 1 March), not planting-date based.
+
+Verified against the runtime weather CSV:
+
+| Year | Precip (mm) | Precip (in) | GDD (°C) | GDU (°F) |
+|---|---|---|---|---|
+| 2021 | 927.27 | 36.51 | 2163.8 | 3894.9 |
+| 2022 | 683.31 | 26.90 | 2121.5 | 3818.6 |
+| 2023 | 662.18 | 26.07 | 2091.1 | 3764.0 |
+| 2024 | 798.40 | 31.43 | 2266.3 | 4079.3 |
+| 2025 | 724.39 | 28.52 | 2235.1 | 4023.3 |
 
 ## Shared seasonal axis
 
 All four panels use **1 March – 30 November** of the field-year:
 
-- NDVI: points at actual scene dates, optional smoothed line.
-- Precipitation: daily bars in mm.
-- Temperature: daily mean line plus min/max band; frost days (< 0 °C) and heat
-  days (>= 35 °C) marked.
-- GDD: cumulative from 1 March.
+- NDVI: points at actual scene dates, with peak and change-step annotations.
+- Precipitation: daily bars (in), monthly totals, and a cumulative line.
+- Temperature: daily maximum and minimum lines, mean, frost/freeze and heat
+  markers in °F.
+- GDU: seasonal cumulative from 1 March, °F·day.
 
 If the axis changes, update every panel and the run manifest together.
+
+## Event detection
+
+Thresholds are explicit, exported in `event_summary.json`, and used for shading
+and storylines:
+
+| Domain | Event | Default threshold |
+|---|---|---|
+| Precipitation | Heavy rainfall day | >= 1.00 in/day |
+| Precipitation | Excessive 7-day rainfall | >= 3.00 in over 7 days |
+| Precipitation | Extended low rainfall | >= 14 consecutive days < 0.10 in/day |
+| Temperature | Hot day | max >= 90 °F |
+| Temperature | Extreme hot day | max >= 95 °F |
+| Temperature | Extended heat event | >= 3 consecutive days >= 90 °F |
+| Temperature | Frost | min <= 32 °F |
+| Temperature | Freeze | min <= 28 °F |
+| NDVI | Rapid canopy development | >= +0.15 NDVI and >= +0.010/day |
+| NDVI | Midseason decline | <= -0.15 NDVI in Jun–Aug over <= 45 days |
+| NDVI | Late-season decline | >= 0.25 drop after peak, month >= Aug |
+| NDVI | Observation gap | > 45 days between usable scenes |
+
+Overlapping/adjacent heavy-rain days and overlapping 7-day windows are
+consolidated into single events to avoid chart clutter. NDVI change rates are
+normalized by elapsed days between actual observation dates.
+
+## Automated storylines
+
+`storyline/storylines.py` generates 3–5 observations per year from measured
+metrics only:
+
+- seasonal rainfall, heavy events, and the longest low-rainfall run;
+- peak NDVI date/value and the rapid canopy-development step;
+- hot-day counts, extended heat events, first fall frost, and first freeze;
+- late-season and midseason NDVI declines;
+- temporal associations between rainfall or heat and NDVI change.
+
+Wording distinguishes measurement from implication: associations say
+"coincided" or "timing association, not evidence of causation," and declines
+state that sparse imagery alone cannot attribute a cause.
 
 ## Panel specification (implemented)
 
 One figure per field-year, four vertically stacked axes, shared x:
 
 1. **Sentinel NDVI** — corrected field-mean NDVI per scene (cloud-masked,
-   valid-fraction filtered). Points plus a light smoothed line. Y range −0.1 to
-   1.0.
-2. **Daily precipitation** — `PRECTOTCORR` bars, mm/day.
-3. **Temperature and extremes** — `T2M` line, `T2M_MIN`/`T2M_MAX` shaded band,
-   frost and heat markers.
-4. **Cumulative GDD** — base 10 °C, upper cap 30 °C, lower floor 10 °C:
-   `max((min(T2M_MAX, 30) + max(T2M_MIN, 10)) / 2 - 10, 0)`, accumulated from
-   1 March.
+   valid-fraction filtered), actual observation dates, peak star, y range −0.1
+   to 1.0.
+2. **Daily precipitation** — daily inch bars, monthly inch totals, cumulative
+   inch line on a secondary axis.
+3. **Temperature and extremes** — daily max and min °F lines, mean line,
+   markers for max >= 90/95 °F and min <= 32/28 °F, horizontal reference lines.
+4. **Seasonal GDU** — cumulative °F·day, base 50 °F, cap 86 °F, accumulated
+   from 1 March, explicitly not planting-date based.
 
-Titles must state the field, year, and CDL crop (for example
-`osm-1499460313 — 2022 — Corn 97.5%`).
+Subtle vertical shading marks consolidated heavy-rain, excessive-7-day,
+low-rain, and heat events across all four panels. A seasonal summary header
+reports total rainfall, seasonal GDU, peak NDVI and date, days >= 90 °F,
+longest low-rainfall period, and first fall freeze (if observed). Y scales are
+shared across all rendered years where practical. Titles state the field, year,
+and CDL crop (for example `osm-1499460313 — 2022 — Corn 97.5%`).
 
 ## Crop classification
 
@@ -157,24 +232,35 @@ crop is stale `Unknown`).
 ## Output contract
 
 - One PNG per field-year: `<field_slug>_<year>.png`.
+- `event_summary.json` — machine-readable per-year metrics and events. Each
+  event carries `event_type`, `start_date`, `end_date`, `days`,
+  `measured_value`, `threshold`, `unit`, `label`, and `detail`.
+- `storyline_manifest.json` — same structure, retained for compatibility.
+- Includes per-year storylines, rejected observations, observation gaps,
+  rainfall totals/monthly totals, temperature extremes, and NDVI analysis.
 - Write to `shared/eda/field-season-storyline/<field_slug>/` by default, or an
   explicit `--out` directory.
-- Do not commit generated PNGs or CSVs to the repository.
-- Emit a run manifest listing inputs, scene counts, dropped scenes, CDL crop,
-  and the offset source for each scene.
+- Do not commit generated PNGs or JSON summaries to the repository.
 
 ## Reusable code
 
 - `storyline/sentinel_ndvi.py` — pure conversion/NDVI math (unit tested).
 - `storyline/sentinel_metadata.py` — sidecar loading and STAC metadata harvest.
+- `storyline/units.py` — mm→in, °C→°F, and Fahrenheit GDU conversion.
 - `storyline/ndvi_series.py` — corrected per-scene field NDVI summaries.
-- `storyline/weather.py` — seasonal window, daily GDD, frost/heat days.
+- `storyline/ndvi_analysis.py` — peak, rapid canopy, declines, and observation
+  gaps on actual dates with elapsed-day rates.
+- `storyline/events.py` — precipitation and temperature event detection.
+- `storyline/weather.py` — seasonal window, Fahrenheit/inch columns, seasonal
+  GDU, frost/heat helpers.
 - `storyline/crop_table.py` — dominant annual-CDL crop for a field-year.
-- `storyline/dashboard.py` — four-panel matplotlib renderer.
+- `storyline/storylines.py` — cautious, evidence-based seasonal observations.
+- `storyline/dashboard.py` — four-panel matplotlib renderer with summary header
+  and event shading.
 - `src/harvest_scene_metadata.py` — one-time per-field metadata harvest.
 - `src/validate_ndvi.py` — before/after validation table.
-- `src/render_storyline.py` — CLI that writes one PNG per field-year plus a
-  run manifest.
+- `src/render_storyline.py` — CLI that writes one PNG per field-year plus the
+  event summaries.
 - Existing pipeline helpers: `lib.paths`, `lib.satellite_imagery` cloud-mask
   classes, `reporting/generate_weather_charts.py` GDD/weather plotting patterns.
 
@@ -199,24 +285,29 @@ python src/render_storyline.py \
 python -m unittest discover -s src/tests
 ```
 
-## Acceptance checks for Phase 1B
+## Acceptance checks for Phase 1C–1E
 
-- Four panels share one x-axis and one date window.
-- NDVI uses per-scene metadata, not calendar year.
-- 2021 and 2022+ corrected peaks are in the same range (~0.85–0.93).
-- 2025-07-08 is dropped and logged.
-- 2022 title reports Corn 97.5 %.
-- Five PNGs exist for 2021–2025.
-- No source raster is modified.
+- Precipitation is shown in inches; temperature in °F; GDU in °F·day.
+- Seasonal GDU equals the metric GDD × 1.8 and is labeled seasonal.
+- Daily rainfall bars, cumulative rainfall, and monthly totals are visible.
+- Heavy, excessive-7-day, and low-rainfall events are detected and exported.
+- Max/min temperature, 90/95 °F days, extended heat, frost/freeze, and first
+  fall frost/freeze dates are detected and exported.
+- NDVI uses actual dates, metadata correction, and >= 50 % default coverage.
+- Peak, rapid canopy development, midseason/late declines, elapsed-day rates,
+  observation gaps, and rejected observations are reported.
+- 3–5 cautious, evidence-based storylines are generated per year.
+- A seasonal summary header and subtle event shading are present.
+- Unit, event-detection, NDVI, and storyline tests pass.
 
-## Verified Phase 1B output (osm-1499460313)
+## Verified output (osm-1499460313)
 
-| Year | CDL crop | Scenes | Dropped | GDD | Precip (mm) |
-|---|---|---|---|---|---|
-| 2021 | Soybeans 96.8 % | 7 | 0 | 2163.8 | 927.3 |
-| 2022 | Corn 97.5 % | 8 | 0 | 2121.5 | 683.3 |
-| 2023 | Soybeans 98.2 % | 8 | 0 | 2091.1 | 662.2 |
-| 2024 | Corn 99.3 % | 9 | 0 | 2266.3 | 798.4 |
-| 2025 | Soybeans 99.4 % | 8 | 1 | 2235.1 | 724.4 |
+| Year | CDL crop | Scenes | Dropped | Rain (in) | GDU (°F) | Days >= 90 °F | Longest low-rain | First freeze |
+|---|---|---|---|---|---|---|---|---|
+| 2021 | Soybeans 96.8 % | 7 | 0 | 36.5 | 3,895 | 6 | 14 d | 2021-11-02 |
+| 2022 | Corn 97.5 % | 8 | 0 | 26.9 | 3,819 | 18 | 21 d | 2022-11-12 |
+| 2023 | Soybeans 98.2 % | 8 | 0 | 26.1 | 3,764 | 23 | 21 d | 2023-10-30 |
+| 2024 | Corn 99.3 % | 9 | 0 | 31.4 | 4,079 | 18 | 26 d | 2024-11-26 |
+| 2025 | Soybeans 99.4 % | 8 | 1 | 28.5 | 4,023 | 29 | 18 d | 2025-11-09 |
 
-The dropped 2025 scene is `2025-07-08` (valid fraction 0.006 < 0.20).
+The dropped 2025 scene is `2025-07-08` (valid fraction 0.006 < 0.50).

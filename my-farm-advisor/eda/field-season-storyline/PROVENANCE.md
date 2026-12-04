@@ -94,6 +94,41 @@ medians:
 The corrected 2022–2025 peak values now agree with the un-offset 2021 value
 (~0.90), which is the acceptance check.
 
+## Agronomic units and thresholds
+
+The runtime weather product is metric; the storyline reports American units:
+
+- precipitation: `in = mm / 25.4`
+- temperature: `F = C * 9/5 + 32`
+- GDU: modified corn 50 °F base, 86 °F cap, 50 °F floor, accumulated from
+  1 March (seasonal, not planting-date based)
+
+The Fahrenheit GDU result equals the metric base 10 °C / cap 30 °C / floor 10 °C
+GDD × 1.8. Verified totals against the source weather CSV:
+
+| Year | Precip (mm) | Precip (in) | GDD (°C) | GDU (°F) |
+|---|---|---|---|---|
+| 2021 | 927.27 | 36.51 | 2163.8 | 3894.9 |
+| 2022 | 683.31 | 26.90 | 2121.5 | 3818.6 |
+| 2023 | 662.18 | 26.07 | 2091.1 | 3764.0 |
+| 2024 | 798.40 | 31.43 | 2266.3 | 4079.3 |
+| 2025 | 724.39 | 28.52 | 2235.1 | 4023.3 |
+
+Detected events and their defaults are exported with every run:
+
+| Domain | Event | Threshold |
+|---|---|---|
+| Precipitation | Heavy rainfall | >= 1.00 in/day |
+| Precipitation | Excessive 7-day rainfall | >= 3.00 in/7 days |
+| Precipitation | Extended low rainfall | >= 14 days < 0.10 in/day |
+| Temperature | Hot / extreme day | >= 90 °F / >= 95 °F |
+| Temperature | Extended heat | >= 3 days >= 90 °F |
+| Temperature | Frost / freeze | <= 32 °F / <= 28 °F |
+| NDVI | Rapid canopy development | >= +0.15 and >= +0.010/day |
+| NDVI | Midseason decline | <= -0.15 in Jun–Aug |
+| NDVI | Late-season decline | >= 0.25 drop after peak |
+| NDVI | Observation gap | > 45 days |
+
 ## CDL record
 
 Annual tables are complete for 2019–2025. For the selected field, 2022 is
@@ -108,13 +143,18 @@ not used.
 - Validation CSV/PNG outputs go under `shared/eda/field-season-storyline/`.
 - Original scene rasters are treated as read-only.
 
-## Generated Phase 1B outputs
+## Generated Phase 1C–1E outputs
 
 `src/render_storyline.py` writes, under
 `${DATA_PIPELINE_DATA_ROOT}/data-pipeline/shared/eda/field-season-storyline/<field_slug>/`:
 
 - `osm-1499460313_2021.png` … `osm-1499460313_2025.png` — four-panel storyline
-- `storyline_manifest.json` — crop, scene counts, dropped scenes, per-scene
-  baseline/offset source, GDD and precipitation totals
+  with seasonal summary header and event shading
+- `event_summary.json` — machine-readable per-year metrics and events with
+  dates, event types, measured values, thresholds, and units
+- `storyline_manifest.json` — same structure, retained for compatibility
 
-These are generated runtime assets and are not committed to the repository.
+The event summary also includes per-year storylines, rejected observations,
+observation gaps, monthly rainfall totals, temperature extremes, and NDVI
+peak/decline analytics. These are generated runtime assets and are not
+committed to the repository.
