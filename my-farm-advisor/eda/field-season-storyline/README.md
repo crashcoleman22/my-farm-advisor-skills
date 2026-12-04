@@ -58,12 +58,21 @@ python src/validate_ndvi.py \
   --farm-slug illinois-demo-farm \
   --field-slug osm-1499460313
 
-# 3. Unit tests.
+# 3. Render four-panel PNGs for 2021-2025 plus a run manifest.
+python src/render_storyline.py \
+  --grower-slug illinois-grower \
+  --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313 \
+  --years 2021 2022 2023 2024 2025
+
+# 4. Unit tests.
 python -m unittest discover -s src/tests
 ```
 
 The validation CSV is written under
 `${DATA_PIPELINE_DATA_ROOT}/data-pipeline/shared/eda/field-season-storyline/`.
+The PNGs and `storyline_manifest.json` are written to
+`.../field-season-storyline/<field_slug>/`.
 
 ## Layout
 
@@ -79,15 +88,21 @@ field-season-storyline/
 └── src/
     ├── harvest_scene_metadata.py
     ├── validate_ndvi.py
+    ├── render_storyline.py
     ├── storyline/
     │   ├── sentinel_ndvi.py
-    │   └── sentinel_metadata.py
+    │   ├── sentinel_metadata.py
+    │   ├── ndvi_series.py
+    │   ├── weather.py
+    │   ├── crop_table.py
+    │   └── dashboard.py
     └── tests/
-        └── test_sentinel_ndvi.py
+        ├── test_sentinel_ndvi.py
+        └── test_storyline.py
 ```
 
 ## Status
 
-Phase 1A is complete and gated. The four-panel renderer (Phase 1B) is specified
-in [GUIDE.md](GUIDE.md) and intentionally not implemented until the validation
-is approved.
+Phase 1A (NDVI validation) and Phase 1B (four-panel renderer) are complete.
+The renderer emits `osm-1499460313_2021.png` through `_2025.png` plus
+`storyline_manifest.json` under the runtime `shared/eda` output directory.

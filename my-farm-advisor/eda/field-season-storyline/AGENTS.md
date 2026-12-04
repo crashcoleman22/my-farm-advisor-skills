@@ -54,6 +54,10 @@ python src/validate_ndvi.py \
   --grower-slug illinois-grower \
   --farm-slug illinois-demo-farm \
   --field-slug osm-1499460313
+python src/render_storyline.py \
+  --grower-slug illinois-grower \
+  --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313 --years 2021 2022 2023 2024 2025
 ```
 
 ## Local-delta-only reminder

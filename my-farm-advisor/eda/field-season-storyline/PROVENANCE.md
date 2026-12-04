@@ -107,3 +107,14 @@ not used.
 - `scene_metadata.json` is small JSON metadata and lives in the runtime tree.
 - Validation CSV/PNG outputs go under `shared/eda/field-season-storyline/`.
 - Original scene rasters are treated as read-only.
+
+## Generated Phase 1B outputs
+
+`src/render_storyline.py` writes, under
+`${DATA_PIPELINE_DATA_ROOT}/data-pipeline/shared/eda/field-season-storyline/<field_slug>/`:
+
+- `osm-1499460313_2021.png` … `osm-1499460313_2025.png` — four-panel storyline
+- `storyline_manifest.json` — crop, scene counts, dropped scenes, per-scene
+  baseline/offset source, GDD and precipitation totals
+
+These are generated runtime assets and are not committed to the repository.

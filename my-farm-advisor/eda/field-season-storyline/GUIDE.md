@@ -129,7 +129,7 @@ All four panels use **1 March – 30 November** of the field-year:
 
 If the axis changes, update every panel and the run manifest together.
 
-## Panel specification (Phase 1B)
+## Panel specification (implemented)
 
 One figure per field-year, four vertically stacked axes, shared x:
 
@@ -167,8 +167,14 @@ crop is stale `Unknown`).
 
 - `storyline/sentinel_ndvi.py` — pure conversion/NDVI math (unit tested).
 - `storyline/sentinel_metadata.py` — sidecar loading and STAC metadata harvest.
+- `storyline/ndvi_series.py` — corrected per-scene field NDVI summaries.
+- `storyline/weather.py` — seasonal window, daily GDD, frost/heat days.
+- `storyline/crop_table.py` — dominant annual-CDL crop for a field-year.
+- `storyline/dashboard.py` — four-panel matplotlib renderer.
 - `src/harvest_scene_metadata.py` — one-time per-field metadata harvest.
 - `src/validate_ndvi.py` — before/after validation table.
+- `src/render_storyline.py` — CLI that writes one PNG per field-year plus a
+  run manifest.
 - Existing pipeline helpers: `lib.paths`, `lib.satellite_imagery` cloud-mask
   classes, `reporting/generate_weather_charts.py` GDD/weather plotting patterns.
 
@@ -186,6 +192,10 @@ python src/validate_ndvi.py \
   --grower-slug illinois-grower --farm-slug illinois-demo-farm \
   --field-slug osm-1499460313
 
+python src/render_storyline.py \
+  --grower-slug illinois-grower --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313 --years 2021 2022 2023 2024 2025
+
 python -m unittest discover -s src/tests
 ```
 
@@ -198,3 +208,15 @@ python -m unittest discover -s src/tests
 - 2022 title reports Corn 97.5 %.
 - Five PNGs exist for 2021–2025.
 - No source raster is modified.
+
+## Verified Phase 1B output (osm-1499460313)
+
+| Year | CDL crop | Scenes | Dropped | GDD | Precip (mm) |
+|---|---|---|---|---|---|
+| 2021 | Soybeans 96.8 % | 7 | 0 | 2163.8 | 927.3 |
+| 2022 | Corn 97.5 % | 8 | 0 | 2121.5 | 683.3 |
+| 2023 | Soybeans 98.2 % | 8 | 0 | 2091.1 | 662.2 |
+| 2024 | Corn 99.3 % | 9 | 0 | 2266.3 | 798.4 |
+| 2025 | Soybeans 99.4 % | 8 | 1 | 2235.1 | 724.4 |
+
+The dropped 2025 scene is `2025-07-08` (valid fraction 0.006 < 0.20).

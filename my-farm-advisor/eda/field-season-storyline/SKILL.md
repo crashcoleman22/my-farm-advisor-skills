@@ -31,9 +31,8 @@ season storyline across every available year.
 
 - **Phase 1A (NDVI validation): complete.** Metadata-driven reflectance
   conversion, tests, and a before/after validation command are in place.
-- **Phase 1B (dashboard renderer): pending.** The four-panel PNG renderer is
-  specified in [GUIDE.md](GUIDE.md) and will be added after the NDVI gate is
-  approved.
+- **Phase 1B (dashboard renderer): complete.** `src/render_storyline.py`
+  writes one four-panel PNG per field-year plus a run manifest.
 
 ## Start here
 
@@ -71,6 +70,13 @@ python src/validate_ndvi.py \
   --grower-slug illinois-grower \
   --farm-slug illinois-demo-farm \
   --field-slug osm-1499460313
+
+# Render one four-panel PNG per field-year (2021-2025) plus a run manifest.
+python src/render_storyline.py \
+  --grower-slug illinois-grower \
+  --farm-slug illinois-demo-farm \
+  --field-slug osm-1499460313 \
+  --years 2021 2022 2023 2024 2025
 
 # Unit tests (offline; no runtime required).
 python -m unittest discover -s src/tests
