@@ -571,7 +571,8 @@ Iroquois County, Illinois (40.5638, −87.8020), **340.6 acres**. Annual CDL cro
 **Reusable skill.** [`field-season-storyline`](my-farm-advisor/eda/field-season-storyline/README.md)
 under `my-farm-advisor/eda/field-season-storyline/` (entrypoint
 `SKILL.md`, workflow detail in `GUIDE.md`). Committed submission artifacts live in
-[`examples/osm-1499460313/output/`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/README.md).
+[`examples/osm-1499460313/`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/README.md)
+(five dashboards plus the JSON summaries under `output/`).
 
 **Approved data-pipeline inputs** (read-only, through `DATA_PIPELINE_DATA_ROOT`):
 NASA POWER daily weather (`weather/daily_weather.csv`), the field boundary
@@ -628,6 +629,21 @@ agricultural drought classification.
 | 2023 | Soybeans 98.2 % | 26.1 | 3,764 | 0.90 (Sep 02) | [`osm-1499460313_2023.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2023.png) |
 | 2024 | Corn 99.3 % | 31.4 | 4,079 | 0.85 (Aug 27) | [`osm-1499460313_2024.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2024.png) |
 | 2025 | Soybeans 99.4 % | 28.5 | 4,023 | 0.93 (Aug 09) | [`osm-1499460313_2025.png`](my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2025.png) |
+
+<details>
+<summary><strong>Dashboard gallery — all five seasons (2021–2025)</strong></summary>
+
+| 2021 · soybeans | 2022 · corn (prototype) |
+| --- | --- |
+| <img src="my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2021.png" width="400" alt="2021 field-season dashboard"> | <img src="my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2022.png" width="400" alt="2022 field-season dashboard"> |
+| **2023 · soybeans** | **2024 · corn** |
+| <img src="my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2023.png" width="400" alt="2023 field-season dashboard"> | <img src="my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2024.png" width="400" alt="2024 field-season dashboard"> |
+| **2025 · soybeans** | |
+| <img src="my-farm-advisor/eda/field-season-storyline/examples/osm-1499460313/output/osm-1499460313_2025.png" width="400" alt="2025 field-season dashboard"> | |
+
+Open any image for full resolution; the table above links each PNG directly.
+
+</details>
 
 The companion `event_summary.json` and `storyline_manifest.json` (same directory)
 carry the metrics, storylines, event thresholds, and per-scene Sentinel
